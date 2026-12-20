@@ -8,7 +8,7 @@ This repository is a **guide**, not a product. It explains the idea, the setup, 
 and what went wrong along the way, so you can build your own version. It comes from one working garage gym, used for
 real workouts.
 
-> **Draft.** Pages marked *(planned)* are not written yet.
+> **Draft.** The reference code is not here yet.
 
 ## What it gives you
 
@@ -58,17 +58,17 @@ Seen from above. The lifter faces the squat stands.
 - **GPU:** the pose model takes about 0.7 GB of memory per camera. Two cameras at 30 frames per second run with room
   to spare on an RTX 3090 Ti, **the only card tried so far**. A much smaller one may do: if you try, please tell us.
 
-Details: `setup/` *(planned)*. Other people's setups: `hardware/` *(planned)*.
+Details: [setup](setup/). Setups people have tried: [hardware](hardware/).
 
 ## What's in here
 
 | | |
 |---|---|
 | [`metrics/`](metrics/) | What to measure for each exercise and how. **The heart of this repo.** Start with [squat depth](metrics/squat-depth.md) |
-| `setup/` *(planned)* | Cameras, space, light, GPU, TV, watch, voice |
-| `hardware/` *(planned)* | Setups people have tried, and how well they worked |
-| `lessons.md` *(planned)* | Tips, calibration, and the mistakes worth avoiding |
-| `tests/` *(planned)* | How to check that your own version counts correctly |
+| [`setup/`](setup/) | Cameras, space, light, calibration, GPU, TV, watch, voice |
+| [`hardware/`](hardware/) | Setups people have tried, and how well they worked |
+| [`lessons.md`](lessons.md) | Tips, and the mistakes worth avoiding |
+| [`tests/`](tests/) | How to check that your own version counts correctly |
 | `reference-code/` *(planned)* | A dated copy of the working code, to read. Not maintained |
 
 ## What it can't do
@@ -85,13 +85,13 @@ Welcome, as a filled-in form or a pull request:
 
 - **Metrics:** a new one, a better way to calculate one, or a measurement of how accurate one is. Copy
   [the template](metrics/_template.md).
-- **Hardware:** what you used and how well it worked.
+- **Hardware:** what you used and how well it worked. Copy [the template](hardware/_template.md).
 
 Corrections and lessons are welcome as issues. The code is **open source, but not open to contributions**: changes
-to `reference-code/` are not accepted.
+to `reference-code/` are not accepted. More in [CONTRIBUTING](CONTRIBUTING.md).
 
 This is a personal project, shared as it is. Replies aren't guaranteed.
 
 ## Licence
 
-MIT: use anything here however you like, as long as you keep the notice.
+[MIT](LICENSE): use anything here however you like, as long as you keep the notice.

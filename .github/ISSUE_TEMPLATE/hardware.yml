@@ -1,0 +1,39 @@
+name: Hardware
+description: A setup you tried, and how well it worked
+title: "Hardware: "
+body:
+  - type: markdown
+    attributes:
+      value: Setups that didn't work are just as useful. Please don't include pictures of people.
+  - type: input
+    id: computer
+    attributes:
+      label: Computer and GPU
+      placeholder: "Ryzen 5, RTX 3060 12 GB, Ubuntu"
+    validations:
+      required: true
+  - type: textarea
+    id: cameras
+    attributes:
+      label: Cameras
+      description: Model, resolution, distance and height of each.
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Pose model, and how you run it
+      placeholder: "RTMPose-m, ONNX Runtime with CUDA"
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: How well does it work?
+      description: Frames per second, GPU memory, delay, reps counted correctly. "Not measured" is fine.
+    validations:
+      required: true
+  - type: textarea
+    id: different
+    attributes:
+      label: What would you do differently?
