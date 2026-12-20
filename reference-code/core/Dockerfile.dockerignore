@@ -1,0 +1,14 @@
+**
+!core/pyproject.toml
+!core/uv.lock
+!core/.python-version
+!core/src/**
+!dashboard/package.json
+!dashboard/package-lock.json
+!dashboard/index.html
+!dashboard/vite.config.ts
+!dashboard/svelte.config.js
+!dashboard/tsconfig.json
+!dashboard/src/**
+!vision/src/gymvision/exercises.yaml
+**/__pycache__

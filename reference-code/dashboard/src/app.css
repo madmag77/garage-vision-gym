@@ -1,0 +1,933 @@
+/* A wall screen read from 1-3 m and driven with a wireless mouse from standing (user decision B): sizes in --u (1vh
+   there), high contrast, large targets (at least 9 units), a big pointer, visible pressed and focus states; hover only
+   highlights, it never reveals anything. The Pi 4 renders this: no animations or transitions. A phone gets the same
+   design in one scrolling column ("Phone" at the end). */
+:root {
+  --u: 1vh; /* every size is a multiple of this unit */
+  --bg: #0b0d10;
+  --panel: #161a20;
+  --panel-hi: #2a3240;
+  --line: #5a6678;
+  --text: #f2f4f7;
+  --dim: #9aa3b0;
+  --accent: #3ddc84;
+  --warn: #ffb020;
+  --danger: #ff5a5f;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: calc(2.6 * var(--u));
+  overflow: hidden;
+  user-select: none;
+  -webkit-text-size-adjust: 100%; /* iOS would enlarge the text in landscape */
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent; /* a tap shows the pressed state instead (main.ts) */
+  touch-action: manipulation; /* the two taps of a ConfirmButton never zoom */
+  /* a 56 px white arrow with a black outline, tip at (6, 4): readable from across the garage */
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 28 28'%3E%3Cpath d='M3 2 L3 23 L9 17 L13 26 L17 24 L13 15 L21 15 Z' fill='%23fff' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E")
+      6 4,
+    default;
+}
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh; /* iOS: 100vh reaches under the browser's toolbars */
+  /* a notch, the home indicator, a Home Screen app's status bar (index.html's viewport-fit=cover); 0 elsewhere */
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px)
+    env(safe-area-inset-left, 0px);
+}
+
+.center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(4 * var(--u));
+  text-align: center;
+}
+
+.dim {
+  color: var(--dim);
+}
+
+.huge {
+  font-size: calc(6 * var(--u));
+}
+
+.spacer {
+  flex: 1;
+}
+
+button {
+  font: inherit;
+  color: var(--text);
+  background: var(--panel);
+  border: calc(0.4 * var(--u)) solid var(--line);
+  border-radius: calc(1.5 * var(--u));
+  cursor: inherit; /* the big pointer, not the small hand */
+}
+
+/* a touch screen keeps :hover after a tap */
+@media (hover: hover) {
+  button:hover:not(:disabled) {
+    border-color: var(--text);
+  }
+}
+
+/* pressed: a clear flash while the button is held */
+button:active:not(:disabled) {
+  background: var(--text);
+  color: var(--bg);
+  border-color: var(--text);
+  transform: scale(0.96);
+}
+
+button:focus-visible {
+  outline: calc(0.6 * var(--u)) solid var(--accent);
+  outline-offset: calc(0.4 * var(--u));
+}
+
+button:disabled {
+  opacity: 0.3;
+}
+
+button.big {
+  font-size: calc(3.4 * var(--u));
+  min-height: calc(9 * var(--u));
+  padding: var(--u) calc(3 * var(--u));
+  font-weight: 600;
+}
+
+button.huge {
+  min-height: calc(16 * var(--u));
+  padding: calc(2 * var(--u)) calc(8 * var(--u));
+}
+
+button.primary {
+  background: var(--accent);
+  color: #04130a;
+  border-color: var(--accent);
+  font-weight: 700;
+}
+
+button.secondary {
+  background: transparent;
+}
+
+button.danger {
+  border-color: var(--danger);
+  color: var(--danger);
+  background: transparent;
+}
+
+button.confirm.armed {
+  font-size: calc(2.8 * var(--u));
+  background: var(--warn);
+  border-color: var(--warn);
+  color: #1a1000;
+  font-weight: 700;
+}
+
+button.danger.armed {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #1a0304;
+}
+
+.status {
+  display: flex;
+  flex-wrap: wrap; /* a long red alert takes its own line rather than squeezing the others */
+  align-items: center;
+  gap: calc(2 * var(--u));
+  padding: calc(0.5 * var(--u)) calc(2 * var(--u));
+  min-height: calc(10 * var(--u)); /* room for the 9-unit chips: the bar does not jump when a workout starts */
+  font-size: calc(2.6 * var(--u));
+}
+
+.status .dot {
+  width: calc(2 * var(--u));
+  height: calc(2 * var(--u));
+  flex: none;
+  border-radius: 50%;
+  background: var(--danger);
+}
+
+.status .dot.ok {
+  background: var(--accent);
+}
+
+.status .warn {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+/* a camera chip: the house minimum target (9 units; the mockup's 6 is too small to hit from standing), green when
+   the camera is ok, amber with what is wrong; a click shows its picture */
+.status .chip {
+  min-height: calc(9 * var(--u));
+  padding: 0 calc(2.5 * var(--u));
+  border-width: calc(0.3 * var(--u));
+  border-color: var(--accent);
+  color: var(--accent);
+  background: transparent;
+  font-size: calc(2.6 * var(--u));
+  font-weight: 700;
+}
+
+.status .chip[aria-pressed="true"] {
+  background: var(--panel-hi);
+}
+
+.status .chip .why {
+  margin-left: calc(0.8 * var(--u));
+}
+
+.status .chip.bad {
+  border-color: var(--warn);
+  color: var(--warn);
+}
+
+/* red alerts (database offline, vision's warning): the largest thing in the bar, near-black on red */
+.status .alert {
+  color: #1a0304;
+  background: var(--danger);
+  padding: var(--u) calc(2.5 * var(--u));
+  border-radius: var(--u);
+  font-size: calc(3.6 * var(--u));
+  font-weight: 800;
+}
+
+.status .notice {
+  color: var(--bg);
+  background: var(--warn);
+  padding: calc(0.5 * var(--u)) calc(1.5 * var(--u));
+  border-radius: var(--u);
+  font-weight: 700;
+}
+
+.status .elapsed {
+  margin-left: auto;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-size: calc(3.4 * var(--u));
+  font-weight: 600;
+}
+
+.idle .clock {
+  font-size: calc(18 * var(--u));
+  font-weight: 200;
+  font-variant-numeric: tabular-nums;
+}
+
+.picker {
+  flex: 1;
+  padding: calc(2 * var(--u)) calc(4 * var(--u)) calc(3 * var(--u));
+  display: flex;
+  flex-direction: column;
+  gap: calc(3 * var(--u));
+  min-height: 0;
+}
+
+.picker h1 {
+  font-size: calc(5 * var(--u));
+  margin: 0;
+}
+
+.picker .grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(38 * var(--u)), 1fr));
+  grid-auto-rows: min-content;
+  gap: calc(2 * var(--u));
+  align-content: start;
+}
+
+.picker .choice {
+  min-height: calc(16 * var(--u));
+  font-size: calc(4 * var(--u));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* "L / R": the exercise counts each arm; readable from across the garage, like the name */
+.picker .choice small {
+  font-size: calc(3.6 * var(--u));
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.picker .choice:active small {
+  color: inherit;
+}
+
+.picker .choice.current {
+  border-color: var(--accent);
+}
+
+/* the camera panel a chip opens: the screen below the bar */
+.camera-panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(1.5 * var(--u));
+  padding: 0 calc(2 * var(--u)) calc(2 * var(--u));
+}
+
+.camera-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(2 * var(--u));
+}
+
+.camera-head h2 {
+  margin: 0;
+  white-space: nowrap;
+  font-size: calc(4 * var(--u));
+}
+
+.camera-state {
+  color: var(--accent);
+  font-size: calc(2.8 * var(--u));
+  font-weight: 600;
+}
+
+.camera-state.bad {
+  color: var(--warn);
+}
+
+.camera-head .close {
+  min-width: calc(9 * var(--u));
+}
+
+.preview {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000;
+  border-radius: calc(1.5 * var(--u));
+  overflow: hidden;
+}
+
+.preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.preview .nopreview {
+  font-size: calc(3 * var(--u));
+  padding: calc(4 * var(--u));
+}
+
+.actions {
+  display: flex;
+  gap: calc(2 * var(--u));
+  flex-wrap: wrap;
+  align-items: stretch;
+}
+
+.workout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 145fr) minmax(0, 100fr); /* layout A: the left section about 1.45 : 1 */
+  gap: calc(3 * var(--u));
+  padding: 0 calc(2 * var(--u)) calc(2 * var(--u));
+  min-height: 0;
+}
+
+.workout .coach,
+.workout .right {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(1.8 * var(--u));
+}
+
+/* the ± buttons always take their own row: the right section is narrower since layout A */
+.exercise {
+  margin: 0;
+  font-size: calc(5.5 * var(--u));
+  line-height: 1.1;
+}
+
+/* the right section's counter is compact: the huge one is in the left section during a set */
+.counter {
+  background: var(--panel);
+  border-radius: calc(2 * var(--u));
+  padding: calc(0.5 * var(--u)) calc(3 * var(--u));
+  text-align: center;
+}
+
+.counter .label {
+  font-size: calc(3 * var(--u));
+  color: var(--dim);
+}
+
+.counter .label .heart {
+  margin-left: calc(2 * var(--u));
+  color: var(--text);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.counter .reps {
+  font-size: calc(14 * var(--u));
+  line-height: 1;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.counter.live .reps {
+  color: var(--accent);
+}
+
+.counter .reps.sides {
+  font-size: calc(10 * var(--u));
+  line-height: calc(14 * var(--u));
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: calc(3 * var(--u));
+}
+
+.counter .reps.sides small {
+  font-size: calc(4 * var(--u));
+  color: var(--dim);
+  margin-right: var(--u);
+}
+
+.counter .reps.sides .slash {
+  color: var(--dim);
+  font-weight: 300;
+}
+
+.counter .rest {
+  font-size: calc(6 * var(--u));
+  line-height: calc(14 * var(--u));
+  color: var(--dim);
+}
+
+.counter .rest span {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.counter .partial {
+  font-size: calc(3 * var(--u));
+  color: var(--warn);
+}
+
+/* a manual set's clip is recording (manual-exercises spec §2): in the counter and the left panel */
+.rec {
+  font-size: calc(3.6 * var(--u));
+  font-weight: 800;
+  color: var(--danger);
+}
+
+.weight {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--u) calc(2.5 * var(--u));
+}
+
+.weight .label {
+  color: var(--dim);
+  font-size: calc(2.8 * var(--u));
+  white-space: nowrap;
+}
+
+.weight .value {
+  font-size: calc(6 * var(--u));
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  min-width: calc(26 * var(--u));
+}
+
+.weight .steps {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: calc(1.5 * var(--u));
+}
+
+.weight .step {
+  padding: var(--u) var(--u);
+}
+
+/* the left section (layout A): cues and the last set between sets, a huge counter during one */
+.coach-card {
+  flex: none; /* the last-set card stays whole */
+  background: var(--panel);
+  border-radius: calc(2 * var(--u));
+  padding: calc(3.3 * var(--u));
+}
+
+/* the cues give way first: a long one shows two lines */
+.coach-card.cues {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* the clamp is on an inner span: a -webkit-box li would lose its number */
+.coach-cues li > span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.coach-label {
+  color: var(--dim);
+  font-size: calc(2.4 * var(--u));
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.coach-cues {
+  margin: var(--u) 0 0;
+  padding-left: calc(5 * var(--u));
+  font-size: calc(4.3 * var(--u));
+  line-height: 1.3;
+}
+
+.coach-cues li + li {
+  margin-top: var(--u);
+}
+
+.coach-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: calc(2 * var(--u));
+}
+
+.coach-head .coach-label {
+  font-size: calc(2.9 * var(--u));
+}
+
+.coach-side {
+  font-size: calc(2.9 * var(--u));
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.coach-headline {
+  margin: calc(1.5 * var(--u)) 0 0;
+  font-size: calc(4 * var(--u));
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--warn);
+}
+
+.coach-headline.good {
+  color: var(--accent);
+}
+
+.coach-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(3.3 * var(--u));
+  margin-top: calc(2.5 * var(--u));
+}
+
+.coach-tile {
+  background: var(--bg);
+  border-radius: calc(1.5 * var(--u));
+  padding: calc(1.5 * var(--u)) calc(2.5 * var(--u));
+}
+
+.coach-tile-label,
+.coach-aim {
+  font-size: calc(2.6 * var(--u));
+  color: var(--dim);
+}
+
+.coach-missed {
+  font-size: calc(2.6 * var(--u));
+  color: var(--warn);
+}
+
+.coach-value {
+  font-size: calc(6.4 * var(--u));
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+.coach-value.good {
+  color: var(--accent);
+}
+
+.coach-value.warn {
+  color: var(--warn);
+}
+
+.coach-value.none {
+  color: var(--dim);
+}
+
+.coach-count {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--panel);
+  border: calc(0.4 * var(--u)) solid var(--accent);
+  border-radius: calc(2 * var(--u));
+}
+
+.coach-set {
+  font-size: calc(3.6 * var(--u));
+  color: var(--dim);
+}
+
+.coach-reps {
+  font-size: calc(27.8 * var(--u));
+  line-height: 1;
+  font-weight: 800;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.coach-reps.sides {
+  display: flex;
+  align-items: baseline;
+  gap: calc(3 * var(--u));
+}
+
+.coach-reps.sides small {
+  font-size: calc(5.6 * var(--u));
+  color: var(--dim);
+  margin-right: var(--u);
+}
+
+.coach-reps.sides .slash {
+  font-size: calc(16.7 * var(--u));
+  color: var(--dim);
+  font-weight: 300;
+}
+
+.coach-partial {
+  font-size: calc(3 * var(--u));
+  color: var(--warn);
+}
+
+.coach-big {
+  border-color: var(--panel);
+  font-size: calc(10 * var(--u));
+  color: var(--dim);
+}
+
+.coach-big span {
+  color: var(--text);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.coach-strip {
+  display: flex;
+  align-items: baseline;
+  gap: calc(2 * var(--u));
+  background: var(--panel);
+  border-radius: calc(2 * var(--u));
+  padding: calc(2 * var(--u)) calc(3 * var(--u));
+  font-size: calc(3.3 * var(--u));
+}
+
+.coach-strip > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* three fixed cells: arming a button ("… again to confirm") never moves the others */
+.workout .actions {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr 1fr;
+  flex-wrap: nowrap;
+}
+
+.workout .actions button {
+  height: calc(11 * var(--u));
+  padding: var(--u) calc(1.5 * var(--u));
+}
+
+.workout .table {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+table.sets {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: calc(3 * var(--u));
+  font-variant-numeric: tabular-nums;
+}
+
+/* one line per cell ("70×5": format.tableSetText); the heading stays on top while the rows scroll under it */
+table.sets th,
+table.sets td {
+  white-space: nowrap;
+  text-align: left;
+}
+
+table.sets th:not(:last-child),
+table.sets td:not(:last-child) {
+  padding-right: calc(1.5 * var(--u));
+}
+
+table.sets th {
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  color: var(--dim);
+  font-weight: 400;
+  font-size: calc(2.4 * var(--u));
+  padding-bottom: calc(0.3 * var(--u));
+}
+
+table.sets td {
+  padding-top: calc(0.4 * var(--u));
+  padding-bottom: calc(0.4 * var(--u));
+  border-top: calc(0.2 * var(--u)) solid #2a3240;
+}
+
+/* the set being done, or the one up next: where the lifter is in the table */
+table.sets tr.open td,
+table.sets tr.next td {
+  background: var(--panel-hi);
+}
+
+table.sets tr.open td:not(.dim),
+table.sets tr.next td:nth-child(2) {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+table.sets td.hr {
+  font-variant-numeric: tabular-nums;
+}
+
+.toast {
+  position: fixed;
+  bottom: calc(14 * var(--u));
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 80vw;
+  background: var(--danger);
+  color: #1a0304;
+  padding: calc(2 * var(--u)) calc(4 * var(--u));
+  border-radius: calc(1.5 * var(--u));
+  font-size: calc(3 * var(--u));
+  font-weight: 700;
+}
+
+.setup code {
+  color: var(--accent);
+}
+
+.setup .fine {
+  max-width: 70vw;
+  font-size: calc(2.2 * var(--u));
+  line-height: 1.5;
+}
+
+/* Phone: a portrait screen (the two columns would be squeezed side by side; a portrait tablet or monitor gets this
+   too), or one too short for vh sizes (a phone in landscape, ~390 px high, would get 35 px targets). orientation
+   rather than a width: whether the wall layout fits depends on the shape, and a 16:9 or 4:3 monitor never matches.
+   The unit follows the short side (vmin: the width in portrait), clamped, so text is 16-23 px and the smallest
+   target (9 units) at least 54 px; the page scrolls instead of fitting the screen. */
+@media (orientation: portrait), (max-height: 500px) {
+  :root {
+    --u: clamp(6px, 1.7vmin, 9px);
+  }
+
+  html,
+  body {
+    height: auto;
+    overflow: visible;
+  }
+
+  html {
+    overscroll-behavior-y: none; /* no pull-to-refresh mid-set */
+  }
+
+  /* svh, the height with the toolbars shown: no re-layout when Safari's toolbars collapse while scrolling */
+  .screen {
+    height: auto;
+    min-height: 100vh;
+    min-height: 100svh;
+  }
+
+  .center {
+    padding: calc(4 * var(--u)) calc(3 * var(--u));
+  }
+
+  .setup {
+    overflow-wrap: anywhere; /* the example URL */
+  }
+
+  .setup .fine {
+    max-width: none;
+  }
+
+  .picker {
+    padding: var(--u) calc(2 * var(--u)) calc(3 * var(--u));
+  }
+
+  .picker .grid {
+    grid-template-columns: repeat(auto-fill, minmax(calc(22 * var(--u)), 1fr));
+  }
+
+  .picker .choice {
+    min-height: calc(12 * var(--u));
+    font-size: calc(3.4 * var(--u));
+  }
+
+  .picker .choice small {
+    font-size: calc(2.8 * var(--u));
+  }
+
+  /* one column, what is touched first: the set's controls and its buttons, then the cues and the last set, then the table */
+  .workout {
+    grid-template-columns: 1fr;
+    grid-template-areas: "name" "counter" "weight" "actions" "coach" "table";
+    gap: calc(2 * var(--u));
+    padding: 0 calc(2 * var(--u)) calc(3 * var(--u));
+  }
+
+  .workout .right {
+    display: contents;
+  }
+
+  .workout .coach {
+    grid-area: coach;
+  }
+
+  /* the right section's counter shows the reps and the rest on a phone */
+  .workout .coach-count {
+    display: none;
+  }
+
+  .coach-cues {
+    font-size: calc(3.4 * var(--u));
+  }
+
+  .coach-strip > span:last-child {
+    white-space: normal;
+    overflow: visible;
+  }
+
+  /* a chip is just the camera's name: the problem is in its colour and its label, and the panel says it */
+  .status .chip .why {
+    display: none;
+  }
+
+  /* nothing for the phone to show (the counter and rest are hidden here): no grid row, no gap */
+  .workout .coach.empty {
+    display: none;
+  }
+
+  /* the only counter on a phone: the big one */
+  .counter .reps {
+    font-size: calc(20 * var(--u));
+  }
+
+  .counter .reps.sides {
+    font-size: calc(14 * var(--u));
+    line-height: calc(20 * var(--u));
+  }
+
+  .counter .rest {
+    font-size: calc(8 * var(--u));
+    line-height: calc(20 * var(--u));
+  }
+
+  .workout .exercise {
+    grid-area: name;
+  }
+
+  .workout .counter {
+    grid-area: counter;
+  }
+
+  .workout .weight {
+    grid-area: weight;
+  }
+
+  .workout .actions {
+    grid-area: actions;
+  }
+
+  /* a two-line label ("Change exercise", "Tap again to confirm") fits; the row's three cells grow together */
+  .workout .actions button {
+    height: auto;
+    min-height: calc(11 * var(--u));
+  }
+
+  .workout .table {
+    grid-area: table;
+    overflow: auto hidden; /* a row too long for the screen scrolls by itself, not the page */
+  }
+
+  .camera-panel .preview {
+    flex: none;
+    aspect-ratio: 16 / 9;
+  }
+
+  table.sets {
+    font-size: calc(2.6 * var(--u)); /* "14 kg × L 10 / R 10" twice on one line */
+  }
+
+  table.sets th,
+  table.sets td {
+    white-space: nowrap;
+  }
+
+  table.sets th:not(:last-child),
+  table.sets td:not(:last-child) {
+    padding-right: var(--u);
+  }
+
+  .toast {
+    bottom: calc(14 * var(--u) + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* a phone in landscape: the counter beside the weight and the buttons, so End workout shows without scrolling */
+@media (orientation: landscape) and (max-height: 500px) {
+  .workout {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas: "name name" "counter weight" "counter actions" "coach coach" "table table";
+  }
+}

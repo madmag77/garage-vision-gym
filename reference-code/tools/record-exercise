@@ -1,0 +1,17 @@
+#!/bin/sh
+# Records a new exercise from both cameras on the box, or reports on a recording: deploy/record-exercise.sh over ssh.
+#
+#   GYM_BOX=<ssh host> tools/record-exercise record <name> [seconds]
+#   GYM_BOX=<ssh host> tools/record-exercise report /data/gym-app/recordings/lab/<name>-<time>
+#
+# The box's checkout is ~/gym-app (deploy/README.md); GYM_BOX_DIR overrides it.
+set -eu
+box="${GYM_BOX:-}"
+if [ -z "$box" ]; then
+  echo "set GYM_BOX to the box's ssh host" >&2
+  exit 2
+fi
+for arg in "$@"; do
+  case "$arg" in '' | *[!abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_./:-]*) echo "unexpected characters in an argument" >&2; exit 2 ;; esac
+done
+exec ssh -t "$box" "${GYM_BOX_DIR:-~/gym-app}/deploy/record-exercise.sh $*"

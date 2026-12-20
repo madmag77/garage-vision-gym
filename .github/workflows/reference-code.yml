@@ -1,0 +1,29 @@
+# Closes a pull request that changes reference-code/: see CONTRIBUTING.md.
+#
+# pull_request_target lets this write to pull requests from forks. It is safe only because nothing from the pull
+# request is checked out or run: it reads the list of changed files, and that is all. Keep it that way.
+name: reference-code is read-only
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize]
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Close it if it changes reference-code/
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          files=$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[] | .filename, (.previous_filename // empty)')
+          if ! grep -q '^reference-code/' <<< "$files"; then
+            echo "reference-code/ is not changed."
+            exit 0
+          fi
+          gh pr close "$PR" --repo "$REPO" --comment "Thank you, but \`reference-code/\` is a dated copy and doesn't take changes, so this was closed automatically. Metrics and hardware are very welcome: please open a pull request without the changes to \`reference-code/\`, or use a form under Issues. More in [CONTRIBUTING](https://github.com/$REPO/blob/main/CONTRIBUTING.md)."
+          exit 1

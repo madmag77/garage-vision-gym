@@ -1,0 +1,48 @@
+[project]
+name = "gymcore"
+version = "0.1.0"
+description = "gym-app core: workout state machine, API, live WebSocket and the wall dashboard's server"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.35",  # 0.35 added the websockets-sansio implementation (cli.py)
+    "websockets>=13",
+    "sqlalchemy[asyncio]>=2.0.30",
+    "asyncpg>=0.29",
+    "alembic>=1.13",
+    "httpx>=0.27",
+    "pydantic>=2",  # vision_events.py; also arrives through fastapi, but we import it directly
+    "pyyaml>=6.0",
+]
+
+[project.scripts]
+gymcore = "gymcore.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8.0", "pytest-asyncio>=0.24", "pytest-timeout>=2.3", "ruff>=0.6"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/gymcore"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+timeout = 60
+timeout_func_only = true  # the session fixture that starts Postgres is not timed
+markers = ["db: needs Postgres (a throwaway container, or GYM_TEST_DATABASE_URL)"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["gymcore"]
+known-local-folder = ["conftest", "fakes", "pg"]

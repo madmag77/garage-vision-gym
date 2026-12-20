@@ -1,0 +1,499 @@
+{
+ "source": "https://github.com/yuhonas/free-exercise-db",
+ "commit": "a304abf2afcf2d2e89db658431f2a1ae52b5ebf1",
+ "license": "Unlicense",
+ "written_by": "core/tools/free_exercise_db.py",
+ "exercises": {
+  "barbell_bent_over_row": {
+   "primary": [
+    "middle back"
+   ],
+   "secondary": [
+    "biceps",
+    "lats",
+    "shoulders"
+   ],
+   "guide": [
+    "Holding a barbell with a pronated grip (palms facing down), bend your knees slightly and bring your torso forward, by bending at the waist, while keeping the back straight until it is almost parallel to the floor. Tip: Make sure that you keep the head up. The barbell should hang directly in front of you as your arms hang perpendicular to the floor and your torso. This is your starting position.",
+    "Now, while keeping the torso stationary, breathe out and lift the barbell to you. Keep the elbows close to the body and only use the forearms to hold the weight. At the top contracted position, squeeze the back muscles and hold for a brief pause.",
+    "Then inhale and slowly lower the barbell back to the starting position."
+   ]
+  },
+  "bench_press": {
+   "primary": [
+    "chest"
+   ],
+   "secondary": [
+    "shoulders",
+    "triceps"
+   ],
+   "guide": [
+    "Lie back on a flat bench. Using a medium width grip (a grip that creates a 90-degree angle in the middle of the movement between the forearms and the upper arms), lift the bar from the rack and hold it straight over you with your arms locked. This will be your starting position.",
+    "From the starting position, breathe in and begin coming down slowly until the bar touches your middle chest.",
+    "After a brief pause, push the bar back to the starting position as you breathe out. Focus on pushing the bar using your chest muscles. Lock your arms and squeeze your chest in the contracted position at the top of the motion, hold for a second and then start coming down slowly again. Tip: Ideally, lowering the weight should take about twice as long as raising it.",
+    "When you are done, place the bar back in the rack."
+   ]
+  },
+  "bodyweight_squat": {
+   "primary": [
+    "quadriceps"
+   ],
+   "secondary": [
+    "glutes",
+    "hamstrings"
+   ],
+   "guide": [
+    "Stand with your feet shoulder width apart. You can place your hands behind your head. This will be your starting position.",
+    "Begin the movement by flexing your knees and hips, sitting back with your hips.",
+    "Continue down to full depth if you are able,and quickly reverse the motion until you return to the starting position. As you squat, keep your head and chest up and push your knees out."
+   ]
+  },
+  "bulgarian_split_squat": {
+   "primary": [
+    "quadriceps"
+   ],
+   "secondary": [
+    "glutes",
+    "hamstrings"
+   ],
+   "guide": [
+    "Position yourself into a staggered stance with the rear foot elevated and front foot forward.",
+    "Hold a dumbbell in each hand, letting them hang at the sides. This will be your starting position.",
+    "Begin by descending, flexing your knee and hip to lower your body down. Maintain good posture throughout the movement. Keep the front knee in line with the foot as you perform the exercise.",
+    "At the bottom of the movement, drive through the heel to extend the knee and hip to return to the starting position."
+   ]
+  },
+  "chest_fly": {
+   "primary": [
+    "chest"
+   ],
+   "secondary": [],
+   "guide": [
+    "Lie down on a flat bench with a dumbbell on each hand resting on top of your thighs. The palms of your hand will be facing each other.",
+    "Then using your thighs to help raise the dumbbells, lift the dumbbells one at a time so you can hold them in front of you at shoulder width with the palms of your hands facing each other. Raise the dumbbells up like you're pressing them, but stop and hold just before you lock out. This will be your starting position.",
+    "With a slight bend on your elbows in order to prevent stress at the biceps tendon, lower your arms out at both sides in a wide arc until you feel a stretch on your chest. Breathe in as you perform this portion of the movement. Tip: Keep in mind that throughout the movement, the arms should remain stationary; the movement should only occur at the shoulder joint.",
+    "Return your arms back to the starting position as you squeeze your chest muscles and breathe out. Tip: Make sure to use the same arc of motion used to lower the weights.",
+    "Hold for a second at the contracted position and repeat the movement for the prescribed amount of repetitions."
+   ]
+  },
+  "crow_gravity_bars": {
+   "primary": [
+    "shoulders"
+   ],
+   "secondary": [
+    "abdominals",
+    "triceps"
+   ],
+   "guide": []
+  },
+  "curl": {
+   "primary": [
+    "biceps"
+   ],
+   "secondary": [
+    "forearms"
+   ],
+   "guide": [
+    "Stand up straight with a dumbbell in each hand at arm's length. Keep your elbows close to your torso and rotate the palms of your hands until they are facing forward. This will be your starting position.",
+    "Now, keeping the upper arms stationary, exhale and curl the weights while contracting your biceps. Continue to raise the weights until your biceps are fully contracted and the dumbbells are at shoulder level. Hold the contracted position for a brief pause as you squeeze your biceps.",
+    "Then, inhale and slowly begin to lower the dumbbells back to the starting position."
+   ]
+  },
+  "cycling": {
+   "primary": [],
+   "secondary": [],
+   "guide": []
+  },
+  "dead_bug": {
+   "primary": [
+    "abdominals"
+   ],
+   "secondary": [],
+   "guide": [
+    "Begin lying on your back with your hands extended above you toward the ceiling.",
+    "Bring your feet, knees, and hips up to 90 degrees.",
+    "Exhale hard to bring your ribcage down and flatten your back onto the floor, rotating your pelvis up and squeezing your glutes. Hold this position throughout the movement. This will be your starting position.",
+    "Initiate the exercise by extending one leg, straightening the knee and hip to bring the leg just above the ground.",
+    "Maintain the position of your lumbar and pelvis as you perform the movement, as your back is going to want to arch.",
+    "Stay tight and return the working leg to the starting position.",
+    "Repeat on the opposite side, alternating until the set is complete."
+   ]
+  },
+  "deadlift": {
+   "primary": [
+    "glutes",
+    "hamstrings",
+    "quadriceps"
+   ],
+   "secondary": [
+    "calves",
+    "forearms",
+    "lats",
+    "lower back",
+    "middle back",
+    "traps"
+   ],
+   "guide": [
+    "Stand in front of a loaded barbell.",
+    "While keeping the back as straight as possible, bend your knees, bend forward and grasp the bar using a medium (shoulder width) overhand grip. This will be the starting position of the exercise. Tip: If it is difficult to hold on to the bar with this grip, alternate your grip or use wrist straps.",
+    "While holding the bar, start the lift by pushing with your legs while simultaneously getting your torso to the upright position as you breathe out. In the upright position, stick your chest out and contract the back by bringing the shoulder blades back. Think of how the soldiers in the military look when they are in standing in attention.",
+    "Go back to the starting position by bending at the knees while simultaneously leaning the torso forward at the waist while keeping the back straight. When the weights on the bar touch the floor you are back at the starting position and ready to perform another repetition."
+   ]
+  },
+  "dip": {
+   "primary": [
+    "triceps"
+   ],
+   "secondary": [
+    "chest",
+    "shoulders"
+   ],
+   "guide": [
+    "Stand between a set of parallel bars. Place a hand on each bar, and then take a small jump to help you get into the starting position with your arms locked out.",
+    "Begin by flexing the elbow, lowering your body until your arms break 90 degrees. Avoid swinging, and maintain good posture throughout the descent.",
+    "Reverse the motion by extending the elbow, pushing yourself back up into the starting position."
+   ]
+  },
+  "dragon_flag": {
+   "primary": [
+    "abdominals"
+   ],
+   "secondary": [],
+   "guide": []
+  },
+  "dumbbell_bench_press": {
+   "primary": [
+    "chest"
+   ],
+   "secondary": [
+    "shoulders",
+    "triceps"
+   ],
+   "guide": [
+    "Lie down on a flat bench with a dumbbell in each hand resting on top of your thighs. The palms of your hands will be facing each other.",
+    "Then, using your thighs to help raise the dumbbells up, lift the dumbbells one at a time so that you can hold them in front of you at shoulder width.",
+    "Once at shoulder width, rotate your wrists forward so that the palms of your hands are facing away from you. The dumbbells should be just to the sides of your chest, with your upper arm and forearm creating a 90 degree angle. Be sure to maintain full control of the dumbbells at all times. This will be your starting position.",
+    "Then, as you breathe out, use your chest to push the dumbbells up. Lock your arms at the top of the lift and squeeze your chest, hold for a second and then begin coming down slowly. Tip: Ideally, lowering the weight should take about twice as long as raising it."
+   ]
+  },
+  "dumbbell_bent_over_row": {
+   "primary": [
+    "middle back"
+   ],
+   "secondary": [
+    "biceps",
+    "lats",
+    "shoulders"
+   ],
+   "guide": [
+    "With a dumbbell in each hand (palms facing your torso), bend your knees slightly and bring your torso forward by bending at the waist; as you bend make sure to keep your back straight until it is almost parallel to the floor. Tip: Make sure that you keep the head up. The weights should hang directly in front of you as your arms hang perpendicular to the floor and your torso. This is your starting position.",
+    "While keeping the torso stationary, lift the dumbbells to your side (as you breathe out), keeping the elbows close to the body (do not exert any force with the forearm other than holding the weights). On the top contracted position, squeeze the back muscles and hold for a second.",
+    "Slowly lower the weight again to the starting position as you inhale."
+   ]
+  },
+  "dumbbell_floor_press": {
+   "primary": [
+    "triceps"
+   ],
+   "secondary": [
+    "chest",
+    "shoulders"
+   ],
+   "guide": [
+    "Lay on the floor holding dumbbells in your hands. Your knees can be bent. Begin with the weights fully extended above you.",
+    "Lower the weights until your upper arm comes in contact with the floor. You can tuck your elbows to emphasize triceps size and strength, or to focus on your chest angle your arms to the side.",
+    "Pause at the bottom, and then bring the weight together at the top by extending through the elbows."
+   ]
+  },
+  "dumbbell_overhead_press": {
+   "primary": [
+    "shoulders"
+   ],
+   "secondary": [
+    "triceps"
+   ],
+   "guide": [
+    "Standing with your feet shoulder width apart, take a dumbbell in each hand. Raise the dumbbells to head height, the elbows out and about 90 degrees. This will be your starting position.",
+    "Maintaining strict technique with no leg drive or leaning back, extend through the elbow to raise the weights together directly above your head.",
+    "Pause, and slowly return the weight to the starting position."
+   ]
+  },
+  "dumbbell_row": {
+   "primary": [
+    "middle back"
+   ],
+   "secondary": [
+    "biceps",
+    "lats",
+    "shoulders"
+   ],
+   "guide": [
+    "Choose a flat bench and place a dumbbell on each side of it.",
+    "Place the right leg on top of the end of the bench, bend your torso forward from the waist until your upper body is parallel to the floor, and place your right hand on the other end of the bench for support.",
+    "Use the left hand to pick up the dumbbell on the floor and hold the weight while keeping your lower back straight. The palm of the hand should be facing your torso. This will be your starting position.",
+    "Pull the resistance straight up to the side of your chest, keeping your upper arm close to your side and keeping the torso stationary. Breathe out as you perform this step. Tip: Concentrate on squeezing the back muscles once you reach the full contracted position. Also, make sure that the force is performed with the back muscles and not the arms. Finally, the upper torso should remain stationary and only the arms should move. The forearms should do no other work except for holding the dumbbell; therefore do not try to pull the dumbbell up using the forearms.",
+    "Lower the resistance straight down to the starting position. Breathe in as you perform this step.",
+    "Switch sides and repeat again with the other arm."
+   ]
+  },
+  "dumbbell_shoulder_press": {
+   "primary": [
+    "shoulders"
+   ],
+   "secondary": [
+    "triceps"
+   ],
+   "guide": [
+    "While holding a dumbbell in each hand, sit on a military press bench or utility bench that has back support. Place the dumbbells upright on top of your thighs.",
+    "Now raise the dumbbells to shoulder height one at a time using your thighs to help propel them up into position.",
+    "Make sure to rotate your wrists so that the palms of your hands are facing forward. This is your starting position.",
+    "Now, exhale and push the dumbbells upward until they touch at the top.",
+    "Then, after a brief pause at the top contracted position, slowly lower the weights back down to the starting position while inhaling."
+   ]
+  },
+  "farmers_walk": {
+   "primary": [
+    "forearms"
+   ],
+   "secondary": [
+    "abdominals",
+    "glutes",
+    "hamstrings",
+    "lower back",
+    "quadriceps",
+    "traps"
+   ],
+   "guide": [
+    "There are various implements that can be used for the farmers walk. These can also be performed with heavy dumbbells or short bars if these implements aren't available. Begin by standing between the implements.",
+    "After gripping the handles, lift them up by driving through your heels, keeping your back straight and your head up.",
+    "Walk taking short, quick steps, and don't forget to breathe. Move for a given distance, typically 50-100 feet, as fast as possible."
+   ]
+  },
+  "hanging_knee_raise": {
+   "primary": [
+    "abdominals"
+   ],
+   "secondary": [],
+   "guide": []
+  },
+  "hollow_rock": {
+   "primary": [
+    "abdominals"
+   ],
+   "secondary": [],
+   "guide": []
+  },
+  "landmine_180": {
+   "primary": [
+    "abdominals"
+   ],
+   "secondary": [
+    "glutes",
+    "lower back",
+    "shoulders"
+   ],
+   "guide": [
+    "Position a bar into a landmine or securely anchor it in a corner. Load the bar to an appropriate weight.",
+    "Raise the bar from the floor, taking it to shoulder height with both hands with your arms extended in front of you. Adopt a wide stance. This will be your starting position.",
+    "Perform the movement by rotating the trunk and hips as you swing the weight all the way down to one side. Keep your arms extended throughout the exercise.",
+    "Reverse the motion to swing the weight all the way to the opposite side.",
+    "Continue alternating the movement until the set is complete."
+   ]
+  },
+  "landmine_squat_and_press": {
+   "primary": [
+    "quadriceps",
+    "shoulders"
+   ],
+   "secondary": [
+    "glutes",
+    "triceps"
+   ],
+   "guide": []
+  },
+  "lateral_lunge": {
+   "primary": [
+    "quadriceps"
+   ],
+   "secondary": [
+    "adductors",
+    "glutes",
+    "hamstrings"
+   ],
+   "guide": []
+  },
+  "lateral_raise": {
+   "primary": [
+    "shoulders"
+   ],
+   "secondary": [],
+   "guide": [
+    "Pick a couple of dumbbells and stand with a straight torso and the dumbbells by your side at arms length with the palms of the hand facing you. This will be your starting position.",
+    "While maintaining the torso in a stationary position (no swinging), lift the dumbbells to your side with a slight bend on the elbow and the hands slightly tilted forward as if pouring water in a glass. Continue to go up until you arms are parallel to the floor. Exhale as you execute this movement and pause for a second at the top.",
+    "Lower the dumbbells back down slowly to the starting position as you inhale."
+   ]
+  },
+  "leg_press": {
+   "primary": [
+    "quadriceps"
+   ],
+   "secondary": [
+    "calves",
+    "glutes",
+    "hamstrings"
+   ],
+   "guide": [
+    "Using a leg press machine, sit down on the machine and place your legs on the platform directly in front of you at a medium (shoulder width) foot stance.",
+    "Lower the safety bars holding the weighted platform in place and press the platform all the way up until your legs are fully extended in front of you. Tip: Make sure that you do not lock your knees. Your torso and the legs should make a perfect 90-degree angle. This will be your starting position.",
+    "As you inhale, slowly lower the platform until your upper and lower legs make a 90-degree angle.",
+    "Pushing mainly with the heels of your feet and using the quadriceps go back to the starting position as you exhale.",
+    "Repeat for the recommended amount of repetitions and ensure to lock the safety pins properly once you are done. You do not want that platform falling on you fully loaded."
+   ]
+  },
+  "overhead_press": {
+   "primary": [
+    "shoulders"
+   ],
+   "secondary": [
+    "triceps"
+   ],
+   "guide": [
+    "Start by placing a barbell that is about chest high on a squat rack. Once you have selected the weights, grab the barbell using a pronated (palms facing forward) grip. Make sure to grip the bar wider than shoulder width apart from each other.",
+    "Slightly bend the knees and place the barbell on your collar bone. Lift the barbell up keeping it lying on your chest. Take a step back and position your feet shoulder width apart from each other.",
+    "Once you pick up the barbell with the correct grip length, lift the bar up over your head by locking your arms. Hold at about shoulder level and slightly in front of your head. This is your starting position.",
+    "Lower the bar down to the collarbone slowly as you inhale.",
+    "Lift the bar back up to the starting position as you exhale."
+   ]
+  },
+  "plank": {
+   "primary": [
+    "abdominals"
+   ],
+   "secondary": [],
+   "guide": [
+    "Get into a prone position on the floor, supporting your weight on your toes and your forearms. Your arms are bent and directly below the shoulder.",
+    "Keep your body straight at all times, and hold this position as long as possible. To increase difficulty, an arm or leg can be raised."
+   ]
+  },
+  "pullup": {
+   "primary": [
+    "lats"
+   ],
+   "secondary": [
+    "biceps",
+    "middle back"
+   ],
+   "guide": [
+    "Grab the pull-up bar with the palms facing forward using the prescribed grip. Note on grips: For a wide grip, your hands need to be spaced out at a distance wider than your shoulder width. For a medium grip, your hands need to be spaced out at a distance equal to your shoulder width and for a close grip at a distance smaller than your shoulder width.",
+    "As you have both arms extended in front of you holding the bar at the chosen grip width, bring your torso back around 30 degrees or so while creating a curvature on your lower back and sticking your chest out. This is your starting position.",
+    "Pull your torso up until the bar touches your upper chest by drawing the shoulders and the upper arms down and back. Exhale as you perform this portion of the movement. Tip: Concentrate on squeezing the back muscles once you reach the full contracted position. The upper torso should remain stationary as it moves through space and only the arms should move. The forearms should do no other work other than hold the bar.",
+    "After a second on the contracted position, start to inhale and slowly lower your torso back to the starting position when your arms are fully extended and the lats are fully stretched."
+   ]
+  },
+  "rack_pull": {
+   "primary": [
+    "lower back"
+   ],
+   "secondary": [
+    "forearms",
+    "glutes",
+    "hamstrings",
+    "traps"
+   ],
+   "guide": [
+    "Set up in a power rack with the bar on the pins. The pins should be set to the desired point; just below the knees, just above, or in the mid thigh position. Position yourself against the bar in proper deadlifting position. Your feet should be under your hips, your grip shoulder width, back arched, and hips back to engage the hamstrings. Since the weight is typically heavy, you may use a mixed grip, a hook grip, or use straps to aid in holding the weight.",
+    "With your head looking forward, extend through the hips and knees, pulling the weight up and back until lockout. Be sure to pull your shoulders back as you complete the movement.",
+    "Return the weight to the pins and repeat."
+   ]
+  },
+  "romanian_deadlift": {
+   "primary": [
+    "hamstrings"
+   ],
+   "secondary": [
+    "calves",
+    "glutes",
+    "lower back"
+   ],
+   "guide": [
+    "Put a barbell in front of you on the ground and grab it using a pronated (palms facing down) grip that a little wider than shoulder width. Tip: Depending on the weight used, you may need wrist wraps to perform the exercise and also a raised platform in order to allow for better range of motion.",
+    "Bend the knees slightly and keep the shins vertical, hips back and back straight. This will be your starting position.",
+    "Keeping your back and arms completely straight at all times, use your hips to lift the bar as you exhale. Tip: The movement should not be fast but steady and under control.",
+    "Once you are standing completely straight up, lower the bar by pushing the hips back, only slightly bending the knees, unlike when squatting. Tip: Take a deep breath at the start of the movement and keep your chest up. Hold your breath as you lower and exhale as you complete the movement."
+   ]
+  },
+  "rowing_machine": {
+   "primary": [],
+   "secondary": [],
+   "guide": []
+  },
+  "side_plank": {
+   "primary": [
+    "abdominals"
+   ],
+   "secondary": [
+    "shoulders"
+   ],
+   "guide": [
+    "Lie on one side with the legs extended and the feet stacked or staggered for balance.",
+    "Place the lower forearm on the floor with the elbow beneath the shoulder.",
+    "Lift the hips until the body forms a straight line, then hold without letting the hips sag or the trunk rotate.",
+    "Lower the hips with control and repeat on the other side."
+   ]
+  },
+  "single_arm_landmine_press": {
+   "primary": [
+    "shoulders"
+   ],
+   "secondary": [
+    "chest",
+    "triceps"
+   ],
+   "guide": []
+  },
+  "single_leg_calf_raise": {
+   "primary": [
+    "calves"
+   ],
+   "secondary": [],
+   "guide": []
+  },
+  "single_leg_rdl": {
+   "primary": [
+    "hamstrings"
+   ],
+   "secondary": [
+    "glutes",
+    "lower back"
+   ],
+   "guide": [
+    "Hold a kettlebell by the handle in one hand. Stand on one leg, on the same side that you hold the kettlebell.",
+    "Keeping that knee slightly bent, perform a stiff legged deadlift by bending at the hip, extending your free leg behind you for balance.",
+    "Continue lowering the kettlebell until you are parallel to the ground, and then return to the upright position."
+   ]
+  },
+  "squat": {
+   "primary": [
+    "quadriceps"
+   ],
+   "secondary": [
+    "calves",
+    "glutes",
+    "hamstrings",
+    "lower back"
+   ],
+   "guide": [
+    "This exercise is best performed inside a squat rack for safety purposes. To begin, first set the bar on a rack to just below shoulder level. Once the correct height is chosen and the bar is loaded, step under the bar and place the back of your shoulders (slightly below the neck) across it.",
+    "Hold on to the bar using both arms at each side and lift it off the rack by first pushing with your legs and at the same time straightening your torso.",
+    "Step away from the rack and position your legs using a shoulder width medium stance with the toes slightly pointed out. Keep your head up at all times and also maintain a straight back. This will be your starting position.",
+    "Begin to slowly lower the bar by bending the knees and hips as you maintain a straight posture with the head up. Continue down until the angle between the upper leg and the calves becomes slightly less than 90-degrees. Inhale as you perform this portion of the movement.",
+    "Begin to raise the bar as you exhale by pushing the floor with the heel of your foot as you straighten the legs again and go back to the starting position."
+   ]
+  },
+  "warm_up": {
+   "primary": [],
+   "secondary": [],
+   "guide": []
+  }
+ }
+}

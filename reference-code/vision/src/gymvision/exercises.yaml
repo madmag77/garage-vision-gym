@@ -1,0 +1,296 @@
+# Rep-counter settings per exercise, for the 2D side view.
+#
+# signal: knee_angle | hip_angle | elbow_angle (interior angle in degrees, 180 = straight)
+#         wrist_height (wrist above shoulder, in torso lengths; negative = below)
+# views:  3d | side_only. Which camera views the exercise is meant to use once the front camera is fused
+#         in (design spec): 3d fuses side and front; side_only always uses the 2D side view (bench press,
+#         overhead press). M1 counts from the side view only, so it is validated but not used yet.
+# sides:  either (default) | each | both. either: one signal from one body side, chosen causally when counting live
+#         (both arms or legs move together). each: one-arm lifts and alternating curls; live, each arm has its own
+#         counter in ONE set (e.g. L 6 / R 6), so the arms may take turns; a rep that only mirrors the other, more
+#         active arm is ignored. both: lying lifts (bench press, fly): live, both arms are counted and each movement
+#         once, by the arm that moved more (the near one; the far arm is hidden and reads short), so it does not
+#         matter which arm the pose model is surer of. Offline count_reps ignores each and both.
+# measure:        (default reps) what a set's number is: reps, distance (metres) or time (seconds). A counted
+#                 exercise measures reps.
+# An entry without a counter is a manual exercise: picked during the workout and recorded on video like the others,
+# but vision counts nothing; the lifter starts and ends the set and types its number in (core). Only name, category
+# (barbell, dumbbell or bodyweight: no weight, or added weight), measure and sides.
+# counter:
+#   rest_side:          which end of the signal is the rest position ("high" or "low")
+#   rest_threshold:     at or beyond this (on the rest side) the lifter is at rest
+#   far_threshold:      at or beyond this (on the far side) the far end of the rep is reached
+#   full_rom_threshold: the rep is partial unless it got at least this far. Partial reps are reported
+#                       but NEVER counted, so a threshold just short of real reps silently counts 0.
+#   count_first_from_far: count a first rep that starts at the far end (e.g. press from the rack)
+#   min_phase_seconds:  reject a cycle whose way to the extreme or back is faster than this (jerks).
+#                       Real phases >= ~0.50 s (golden deadlift-05, a pull), junk <= 0.30 s (PoC); 0.35
+#                       leaves room for fast synthetic reps
+#   max_rep_seconds:    reject a cycle longer than this (walkout, unracking)
+#   max_rest_gap_seconds: (default 1.0) after a longer undetected stretch at rest, time the rep from
+#                       the first sample below rest, not the stale last one at rest
+#   max_return_gap_seconds: (default 1.0) reject a rep whose return from the extreme to rest was
+#                       hidden by a longer undetected stretch: the return was not seen
+# max_bar_drift:  reject a rep whose bar moves sideways more than this many torso lengths
+#                 (walking/loading plates drifts far more). The bar is tracked by drift_joint.
+#                 Golden set: real reps <= 0.23 (deadlift) and <= 0.28 (squat); junk reaching this
+#                 rule >= 0.80 (deadlift; none in the squat sets)
+# drift_joint:    (default wrist) the joint that stands in for the bar in a side view, used for
+#                 max_bar_drift: wrist when the hands hold the bar (deadlift), shoulder when it sits
+#                 on the back (squat)
+# min_torso_tilt: (default none) degrees from vertical, 0 <= x < 90: a rep counts only when the median torso tilt over its
+#                 frames, from the side camera's shoulders and hips, is at least this (exactly this counts); otherwise
+#                 it is rejected with code "posture". A rep with no visible torso is kept.
+# checks:         (default none) form checks measured on every counted rep (vision) and judged after the set (core),
+#                 e.g. lean_back: {label: Lean back, measure: {of: torso_tilt, over: rep, take: max}, unit: °,
+#                 aim: {max: 10}, missed: Leaned back}. The measuring words are in gymvision/checks.py; the full
+#                 description is docs/superpowers/specs/2026-11-24-form-checks-dsl-design.md. A coaching record's
+#                 targets ({lean_back: 12}) replace an aim's number without a deploy.
+# min_top_elbow_angle: (default none) degrees, 0 < x < 180: a rep counts only when an arm was straightened as it
+#                 ended, the better arm's median elbow angle over the last 0.25 s up to t_end (a press's wrists reaching
+#                 the top), from the side camera; otherwise it is rejected with code "posture". No elbow seen keeps it.
+# min_wrist_height: (default none) torso lengths, the wrist above the shoulder (negative: below), -2 <= x <= 2: a rep
+#                 counts only when the higher hand's height (wrist_height), the median over the rep's frames from the
+#                 side camera, is at least this; otherwise it is rejected with code "posture". No wrist seen keeps it.
+# set_gap_seconds: (default none: 8 s) seconds without a rep before the live counter ends the set, for lifts reset
+#                 between reps (deadlift). Core's backstop uses it too.
+# planted_feet:   (default false) the feet do not move during a rep: live, an ankle a camera does not see well is taken
+#                 where that camera last saw it well (gymvision/live/feet.py).
+#
+# A rep is counted when the signal returns to rest. Only squat and deadlift are tuned on real
+# recordings: their values start from the PoC (experiments/2026-11-16-poc/FINDINGS.md) and are tuned
+# against the golden set (vision/golden). The other five exercises have first-guess values with no real
+# recording behind them. Several rules (min_phase_seconds, max_rep_seconds, max_rest_gap_seconds) are not
+# exercised by any golden set yet: see "Known limitations / M2" in vision/README.md.
+# See docs/superpowers/plans/2026-11-16-m1-rep-counting.md.
+defaults:
+  min_conf: 0.3
+  smoothing: {min_cutoff: 1.5, beta: 0.01}
+
+exercises:
+  squat:
+    name: Squat
+    category: barbell
+    signal: knee_angle
+    views: 3d
+    max_bar_drift: 0.35
+    drift_joint: shoulder  # bar on the back; the hands behind the head are barely seen (wrist x is noise)
+    # Less lag: with beta 0.01 a fast (1.2 s) rep's first phase measured 0.33 s < min_phase_seconds.
+    # Evidence is synthetic only (tests/test_pipeline.py); the golden squats pass with either value.
+    smoothing: {beta: 0.05}
+    # A breather standing between reps: once one of 10.4 s split a set of 8 into 6 + 2 (the default 8 s),
+    # another set had one of 7.0 s. 15 s, as for the deadlift; rest between sets is minutes.
+    set_gap_seconds: 15
+    counter: {rest_threshold: 155, far_threshold: 120, full_rom_threshold: 95, min_rep_seconds: 0.6,
+              min_phase_seconds: 0.35, max_rep_seconds: 8.0}
+    # The hands hold the bar on the back. Once, a lifter crouching to pick a plate up off the floor (loading the
+    # bar) was counted a squat: knees at 90 deg, the hands at the floor. Real squats (84 reps,
+    # side camera, live-like pose) held the higher hand +0.04 to +0.43 torso lengths above the shoulders (rep median),
+    # the plate pickups -0.89 and -0.99: -0.4 leaves 0.44 and 0.49.
+    min_wrist_height: -0.4
+    # Once (black trousers and dark shoes on the black floor) the ankles were lost on the way down and the knee
+    # angle jumped with them: a real squat was rejected, others read 21 or 92 deg deep.
+    planted_feet: true
+    # Form checks: first aims from the recorded squats (side camera 2D, 18 reps): knee angle at the bottom
+    # 49-66 deg (about parallel at 52; each set's first rep was the shallowest), lean 22-30 deg, down in 0.6-1.1 s.
+    checks:
+      depth:
+        label: Depth
+        measure: {of: knee_angle, over: rep, take: min}
+        unit: °
+        aim: {max: 55}
+        missed: Above parallel
+      descent:
+        label: Descent
+        measure: {time_s: [start, far]}
+        unit: s
+        digits: 1
+        aim: {min: 0.8}
+        missed: Dropped too fast
+      lean:
+        label: Forward lean
+        measure: {of: torso_tilt, over: rep, take: max}
+        unit: °
+        aim: {max: 35}
+        missed: Leaned forward
+
+  deadlift:
+    # Rest is the bar on the floor: a rep is counted when the bar comes back down, so standing up
+    # after setting the bar down is not a rep.
+    name: Deadlift
+    category: barbell
+    signal: hip_angle
+    views: 3d
+    max_bar_drift: 0.35
+    drift_joint: wrist  # bar in the hands; the shoulders swing with the hinge
+    # Reset on the floor between pulls: once the pauses inside a set reached 8.2 s, so 8 s split a set.
+    set_gap_seconds: 15
+    # full_rom_threshold 160: golden lockouts reach >= 166.9 (deadlift-04), so 160 leaves ~7 deg for
+    # another camera angle (the golden set passes at up to 166; tests/test_golden.py guards >= 5 deg).
+    counter: {rest_side: low, rest_threshold: 115, far_threshold: 150, full_rom_threshold: 160,
+              min_rep_seconds: 0.6, min_phase_seconds: 0.35, max_rep_seconds: 8.0}
+    # Form checks. hips_first: the back angle's gain (the torso tipping further over) from the bar leaving the floor
+    # to the bar at the knee: the hips shooting up first. The recorded pulls tipped about 3-7 deg; to be checked
+    # against video on the next deadlift session.
+    checks:
+      hips_first:
+        label: Hips first
+        measure: {of: torso_tilt, over: [bar_off_floor, bar_at_knee], take: gain}
+        unit: °
+        aim: {max: 5}
+        missed: Hips rose first
+      # From the bar leaving lockout to the bar back on the floor; the recorded pulls lowered in 1.4-2.2 s (lifted
+      # in 0.9-1.6 s), so under 1 s is letting it drop. The rep is reported when the bar lands, up to 3 s after the
+      # hips pass 115 deg.
+      lowering:
+        label: Lowering
+        measure: {time_s: [leave_far, bar_on_floor]}
+        unit: s
+        aim: {min: 1.0}
+        missed: Dropped the bar fast
+
+  romanian_deadlift:
+    name: Romanian deadlift
+    category: barbell
+    signal: hip_angle
+    views: 3d
+    counter: {rest_threshold: 160, far_threshold: 130, full_rom_threshold: 115, min_rep_seconds: 0.6}
+
+  bench_press:
+    name: Bench press
+    category: barbell
+    signal: wrist_height
+    views: side_only
+    sides: both
+    smoothing: {beta: 0.5}
+    # From the near arm in real sets (side camera 2D, 5 sets, 27 reps; smoothed as counted):
+    # lockouts 0.86-1.04 torso lengths, bottoms 0.08-0.48 (with the pose's glitch frames left out: at the bottom of a
+    # heavy press the near wrist sometimes jumps below the shoulder, -0.4). So rest at 0.75 leaves 0.11 and full depth
+    # at 0.55 leaves 0.07 (0.9 and 0.45 left none: a set whose lockouts stayed under 0.9 counted 2 of 5 on replay, and
+    # shallow-reading reps relied on the glitch). The far arm reads 0.65-0.92 at lockout: hence sides: both.
+    # min_rep_seconds 1.0: once, lying under the racked bar with the arms up at the hooks (near rest), single
+    # frames that put the near wrist at the hip were counted as 2 reps of 0.53 and 0.60 s. Real full presses
+    # (133 reps) took 1.44-2.8 s (p10 1.6). 0.5 let the glitches through.
+    # A minimum phase would not do: the bar rests on the chest, so `far` can land 0.06 s into the descent.
+    counter: {rest_threshold: 0.75, far_threshold: 0.6, full_rom_threshold: 0.55, min_rep_seconds: 1.0}
+    # Pressed lying down. Once, sitting up after racking the bar, the arms coming up with the body, was counted
+    # a press. Real presses (4 sets, 25 reps, side camera, live-like pose) held the torso at 91-95 deg from
+    # vertical (rep median), the sit-up 73: 80 leaves 11 and 7.
+    min_torso_tilt: 80
+    # Form checks: first aim from the recorded bench (side camera 2D, 12 reps): lockout 162-177 deg, median
+    # 175. No lowering check yet: the bar rests still on the chest, so `far` (the lowest frame) lands anywhere in the
+    # touch, and the top sits near rest_threshold, so `start` wobbles too (replay and live differed by up to 4 s).
+    checks:
+      lockout:
+        label: Lockout
+        measure: {of: elbow_angle, at: rest_peak}
+        unit: °
+        aim: {min: 160}
+        missed: Elbows short of lockout
+
+  overhead_press:
+    name: Overhead press
+    category: barbell
+    signal: wrist_height
+    views: side_only
+    smoothing: {beta: 0.5}
+    # Thresholds from the first real presses (side camera, 2D, 23 presses): lockouts peaked at 0.94-1.02
+    # torso lengths above the shoulder, so rest at 0.75 leaves about 0.2 of margin (at 0.9 first presses were missed).
+    # Full depth 0.35: the bar came down to 0.21 or lower in the first workouts, but to 0.26 and 0.28 late in
+    # a hard set once, and 0.25 called those two partial. 0.35 leaves 0.07.
+    # rise_bottom_threshold stays at 0.25: a press from the rack is timed from the bottom of its rise, and any sample at
+    # or past it can be that bottom, so at 0.3 a noisy sample a third of the way up cut a slow first press to too_short
+    # (test_first_press_from_the_rack_reports_the_rack_as_its_extreme).
+    counter: {rest_threshold: 0.75, far_threshold: 0.4, full_rom_threshold: 0.35, rise_bottom_threshold: 0.25,
+              min_rep_seconds: 0.5, count_first_from_far: true}
+    # Once, a lifter who racked the bar and walked up to the camera was counted a press: the keypoints of a body
+    # filling the frame put a "wrist" above the shoulder with the elbow folded shut (3 deg). Real presses (
+    # 49, live-like pose) read 127-170 deg at that moment, junk 3-10: 90 leaves 37 either way.
+    min_top_elbow_angle: 90
+    # Form checks, from the recorded presses (side camera 2D, 49 presses, checked against the video).
+    checks:
+      # The torso's lean from where it stood at the rep's start (the lockout before, or the rack for the first press):
+      # from this camera the hip and shoulder keypoints of an upright lifter read 5-7 deg off vertical, tipped back (so
+      # leaning further back raises the unsigned tilt), and the plain tilt (6-14 deg, aim 10) flagged straight-backed
+      # presses. The gain was 0-3 deg on most presses and 4-9 on the first from the rack (the bar passing the face); 12
+      # flags a clear lean back. A lifter who stays leaned at the top measures the next press from there.
+      lean_back:
+        label: Lean back
+        measure: {of: torso_tilt, over: rep, take: gain}
+        unit: °
+        aim: {max: 12}
+        missed: Leaned back
+      # From the side the arm's shoulder keypoint slides behind the head as the arm goes overhead, so arms straight on
+      # the video read 142-170 deg (and 155-169 live) at the lockout: the camera cannot tell straight from slightly
+      # bent here. 135 flags only a press clearly left unfinished (the aim was 165, which flagged straight arms).
+      lockout:
+        label: Lockout
+        measure: {of: elbow_angle, at: rest_peak}
+        unit: °
+        aim: {min: 135}
+        missed: Elbows short of lockout
+
+  dumbbell_row:
+    name: Dumbbell row
+    category: dumbbell
+    signal: elbow_angle
+    views: 3d
+    sides: each
+    # Rows are done bent over; picking up, putting down and switching dumbbells moves the arms standing. Measured on a
+    # real 3-set workout from the side camera: torso tilt from vertical, median per rep, was 62-77 deg for all 41 real
+    # reps (every frame >= 60) and 0-7 deg for all 23 standing movements.
+    # The median covers the whole rep window, including a first rep's lead-in while the lifter gets into position.
+    min_torso_tilt: 30
+    counter: {rest_threshold: 145, far_threshold: 110, full_rom_threshold: 90, min_rep_seconds: 0.5}
+    # Form checks (docs/superpowers/specs/2026-11-24-form-checks-dsl-design.md): aims from the recorded review.
+    checks:
+      lowering: {label: Lowering, measure: {time_s: [far, end]}, unit: s, aim: {min: 1.5}, missed: Lowered too fast}
+      # The working shoulder rolls up as the chest opens at the top (the first cue: no twist). On the recorded rows
+      # this read 20-42 deg on full reps and 12 on two short ones, while the supported side's shoulder-hip line moved
+      # 0-3 deg: the torso did not lift. (It replaced torso_rise, torso_tilt's change, which read the roll as a rise.)
+      twist:
+        label: Twist
+        measure: {change: shoulder_roll, from: far, to: start}
+        unit: °
+        aim: {max: 20}
+        missed: Shoulders twisted
+
+  chest_fly:
+    # Dumbbell fly lying on a bench, side camera: the arms open out to the sides and close above the chest, so the
+    # wrists rise and fall like a bench press's. On the recorded sets (a 25 deg incline) the wrist height went from
+    # 0.76-0.84 torso lengths at the top to between +0.07 and -0.49 at the bottom: rest sits well under the tops, a rep
+    # must reach below 0.3 to count and below 0.1 to be full. The front camera does not see a lifter lying down.
+    name: Chest fly
+    category: dumbbell
+    signal: wrist_height
+    views: side_only
+    sides: both
+    smoothing: {beta: 0.5}
+    counter: {rest_threshold: 0.6, far_threshold: 0.3, full_rom_threshold: 0.1, min_rep_seconds: 0.5}
+    # On a replay of those sets: lowering (from leaving 0.6 to the bottom) read 1.0-2.0 s, about 0.2 s less than from
+    # the top, so the 1.5 s aim is about 1.7 s from the top; 10 of 23 reps under it. Depth, the arm from straight up
+    # at the bottom: 85-104 deg (one 120, the wrist hidden by the plate); 90 is the hands level with the shoulders.
+    checks:
+      lowering: {label: Lowering, measure: {time_s: [start, far]}, unit: s, aim: {min: 1.5}, missed: Lowered too fast}
+      depth:
+        label: Depth
+        measure: {of: arm_angle, at: far}
+        unit: °
+        aim: {min: 90}
+        missed: Not down to shoulder level
+
+  curl:
+    name: Curl
+    category: dumbbell
+    signal: elbow_angle
+    views: 3d
+    sides: each  # alternating curls (Decision 19)
+    counter: {rest_threshold: 140, far_threshold: 90, full_rom_threshold: 60, min_rep_seconds: 0.5}
+
+  # Manual exercises (docs/superpowers/specs/2026-12-08-manual-exercises-and-editing-design.md). Weight is the total
+  # in the hands (a farmer's walk with two 30 kg dumbbells: 60 kg); a bodyweight exercise's weight is added weight.
+  farmers_walk: {name: "Farmer's walk", category: dumbbell, measure: distance}
+  dead_bug: {name: Dead bug, category: bodyweight}  # both sides together
+  dragon_flag: {name: Dragon flag, category: bodyweight}
+  side_plank: {name: Side plank, category: bodyweight, measure: time}  # one set per side
+  pullup: {name: Pull-up, category: bodyweight}

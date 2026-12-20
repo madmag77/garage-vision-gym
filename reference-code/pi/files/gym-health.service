@@ -1,0 +1,6 @@
+[Unit]
+Description=gym-app Pi health check
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/gym-health

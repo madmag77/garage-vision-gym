@@ -1,0 +1,16 @@
+// Build settings that differ per person. The tracked defaults let a fresh clone build and run the tests in the
+// simulator with no Apple account. Local.xcconfig (gitignored; copy Local.xcconfig.example) overrides them with
+// your team and bundle prefix, which signing for a real iPhone needs.
+SPOTTER_BUNDLE_PREFIX = local.example
+DEVELOPMENT_TEAM =
+PRODUCT_BUNDLE_IDENTIFIER = $(SPOTTER_BUNDLE_PREFIX).spotter
+
+// Siri runs an App Shortcut only on its exact phrases ("Spotter Squats", "Spotter bench"), not on phrases it judges
+// close in meaning: with flexible matching on, "Spotter Squats" chose dumbbell rows and "Spotter, bench press"
+// deadlifts (2026-11-26, 2026-11-28). The exercise names are distinct words, so exact matching loses nothing.
+APP_SHORTCUTS_ENABLE_FLEXIBLE_MATCHING = NO
+
+// The commit shown with the build number (AppVersion); tools/install sets the real one.
+SPOTTER_COMMIT = dev
+
+#include? "Local.xcconfig"

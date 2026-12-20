@@ -1,0 +1,65 @@
+#!/bin/sh
+# Builds Spotter (Debug) for a real iPhone and installs it.
+#
+#   tools/install <device>        or   SPOTTER_DEVICE=<device> tools/install
+#
+# <device> is the CoreDevice identifier, name or UDID that `xcrun devicectl list devices` prints; devicectl accepts
+# any of them. The build itself uses `generic/platform=iOS`, so it needs no device id at all. (If you ever pass
+# `-destination id=...` to xcodebuild instead, that takes the hardware UDID, the one xcodebuild lists under
+# "Available destinations", not the CoreDevice identifier: with the wrong one it fails with "no available devices
+# matched the request".)
+#
+# Signing needs ios/Local.xcconfig (copy Local.xcconfig.example) with your DEVELOPMENT_TEAM and
+# SPOTTER_BUNDLE_PREFIX. Installing works with the phone locked; launching it does not.
+#
+# Xcode creates the provisioning profiles (the HealthKit capability included) with the Apple account signed in to
+# Xcode. Without one, set ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_PATH (an App Store Connect API key's id, its issuer
+# id and the .p8 file's path, kept outside the repo) and it uses that key instead.
+set -eu
+cd "$(dirname "$0")/.."
+
+device="${1:-${SPOTTER_DEVICE:-}}"
+if [ -z "$device" ]; then
+  echo "usage: tools/install <device>   (or set SPOTTER_DEVICE)" >&2
+  echo "devices:" >&2
+  xcrun devicectl list devices >&2 || true
+  exit 2
+fi
+if [ ! -f Local.xcconfig ]; then
+  echo "error: ios/Local.xcconfig is missing: copy Local.xcconfig.example and fill in your team and bundle prefix." >&2
+  exit 1
+fi
+if ! grep -Eq '^DEVELOPMENT_TEAM *= *[A-Z0-9]{10}' Local.xcconfig; then
+  echo "error: set DEVELOPMENT_TEAM in ios/Local.xcconfig (a 10-character team id)." >&2
+  exit 1
+fi
+
+if grep -Eq '^DEVELOPMENT_TEAM *= *ABCDE12345' Local.xcconfig; then
+  echo "error: ios/Local.xcconfig still has the example's placeholder team id (ABCDE12345): put your own." >&2
+  exit 1
+fi
+
+if [ -n "${ASC_KEY_ID:-}" ] && [ -n "${ASC_ISSUER_ID:-}" ] && [ -n "${ASC_KEY_PATH:-}" ]; then
+  set -- -authenticationKeyPath "$ASC_KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" \
+    -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+else
+  set --
+fi
+
+# The build number is the build's date and time (YYMMDD.HHMM), so every install is newer than the last: the Watch then
+# takes the embedded Watch app as an update (with an unchanged number it may keep the old one). Both apps show it with
+# the commit (AppVersion); "+" marks uncommitted changes under ios/.
+build_number=$(date +%y%m%d.%H%M)
+commit=$(git rev-parse --short HEAD)
+git diff --quiet HEAD -- . || commit="$commit+"
+
+xcodebuild -project Spotter.xcodeproj -scheme Spotter \
+  -destination 'generic/platform=iOS' \
+  -derivedDataPath build \
+  -skipMacroValidation \
+  -allowProvisioningUpdates "$@" \
+  CURRENT_PROJECT_VERSION="$build_number" SPOTTER_COMMIT="$commit" \
+  clean build
+
+xcrun devicectl device install app --device "$device" build/Build/Products/Debug-iphoneos/Spotter.app
+echo "installed Build $build_number · $commit"

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>gym-app</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #111; color: #eee; font-family: "DejaVu Sans", sans-serif; }
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh; }
+  #clock { font-size: 18vw; font-variant-numeric: tabular-nums; }
+  p { font-size: 3vw; color: #888; margin: 0; }
+</style>
+</head>
+<body>
+  <div id="clock">--:--</div>
+  <p>gym-app: waiting for the dashboard (GYM_KIOSK_URL in /etc/gym-app/kiosk.env)</p>
+  <script>
+    // HH:MM, redrawn once a minute on the minute: a faster timer kept a Pi 4 core busy repainting the big digits.
+    const el = document.getElementById("clock");
+    const tick = () => {
+      const now = Date.now();
+      el.textContent = new Date(now).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+      setTimeout(tick, 60000 - (now % 60000) + 50);
+    };
+    tick();
+  </script>
+</body>
+</html>

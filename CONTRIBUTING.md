@@ -17,7 +17,7 @@ Found a mistake, or have a lesson to share? Please open an issue.
 ## The code
 
 The code is open source, but **not open to contributions**. Copy it, change it, and build on it. Pull requests that
-change it will be closed.
+change `reference-code/` are closed automatically.
 
 This is a personal project. Replies can take a while, and aren't guaranteed. What you contribute is shared under the
 same [MIT licence](LICENSE).

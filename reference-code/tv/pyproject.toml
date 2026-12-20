@@ -1,0 +1,26 @@
+[project]
+name = "gymtv"
+version = "0.1.0"
+description = "gym-app wall TV power: the Fire TV sleeps while the gym is idle and wakes for a workout (standard library + adb)"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["gymtv"]

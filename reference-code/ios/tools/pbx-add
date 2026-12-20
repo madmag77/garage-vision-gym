@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""Add a Swift file to Spotter.xcodeproj by editing project.pbxproj directly (never open the project in Xcode: it
+rewrites the whole file on save).
+
+    tools/pbx-add <NNNN> <Group/Name.swift> <targets>
+    tools/pbx-add --share <NNNN> <Group/Name.swift> <targets>
+
+Group is Spotter, SpotterTests or SpotterWatch. <targets> is a comma-separated list of app, test and watch; "both" is
+app,test. NNNN is the file's 4-hex-digit number from the plan's file table. It makes the ids: C2..NNNN, the file
+reference; C1..NNNN, D1..NNNN and E1..NNNN, its build files in the app, test and watch targets. The script adds the
+PBXFileReference, one PBXBuildFile per target, the group entry, and the id in each target's Sources phase.
+
+--share compiles a file that is already in the project into more targets: it adds only their build files and Sources
+entries. Every anchor must match exactly once and no new id may exist already, or nothing is written."""
+
+import pathlib
+import re
+import sys
+
+PBXPROJ = pathlib.Path(__file__).resolve().parent.parent / "Spotter.xcodeproj" / "project.pbxproj"
+GROUPS = {
+    "Spotter": "C40000000000000000000002",
+    "SpotterTests": "C40000000000000000000003",
+    "SpotterWatch": "C40000000000000000000005",
+}
+SOURCES = {"app": "C30000000000000000000001", "test": "C30000000000000000000004", "watch": "C30000000000000000000006"}
+BUILD_PREFIX = {"app": "C1", "test": "D1", "watch": "E1"}
+
+
+def quoted(value: str) -> str:
+    """A value as Xcode writes it: bare when it is only letters, digits, `_`, `.` and `/`; else in double quotes."""
+    return value if re.fullmatch(r"[A-Za-z0-9_./]+", value) else f'"{value}"'
+
+
+def ident(prefix: str, number: str) -> str:
+    return prefix + number.upper().rjust(22, "0")
+
+
+def insert(text: str, anchor: str, addition: str, before: bool = False) -> str:
+    count = text.count(anchor)
+    if count != 1:
+        sys.exit(f"error: anchor matched {count} times, expected exactly once:\n{anchor}")
+    i = text.index(anchor)
+    j = i if before else i + len(anchor)
+    return text[:j] + addition + text[j:]
+
+
+def parse_targets(arg: str) -> list[str]:
+    targets = ["app", "test"] if arg == "both" else arg.split(",")
+    if not targets or any(t not in SOURCES for t in targets) or len(set(targets)) != len(targets):
+        sys.exit(f"error: targets must be a comma-separated list of {', '.join(SOURCES)} (or both), got {arg}")
+    return targets
+
+
+def main() -> None:
+    args = sys.argv[1:]
+    share = bool(args) and args[0] == "--share"
+    if share:
+        args = args[1:]
+    if len(args) != 3:
+        sys.exit(__doc__)
+    number, path, targets = args[0], pathlib.Path(args[1]), parse_targets(args[2])
+    if len(number) != 4 or any(c not in "0123456789abcdefABCDEF" for c in number):
+        sys.exit("error: NNNN must be 4 hex digits")
+    group, name = path.parent.name, path.name
+    if group not in GROUPS or str(path.parent) != group:
+        sys.exit(f"error: the file must be directly in {', '.join(GROUPS)}/, got {path}")
+    if not (PBXPROJ.parent.parent / path).is_file():
+        sys.exit(f"error: {path} does not exist (write the file first)")
+    text = PBXPROJ.read_text()
+    ref = ident("C2", number)
+    builds = {t: ident(BUILD_PREFIX[t], number) for t in targets}
+    for new_id in builds.values():
+        if new_id in text:
+            sys.exit(f"error: {new_id} is already in the project")
+    if share:
+        if f"\t\t{ref} /* {name} */ = {{isa = PBXFileReference;" not in text:
+            sys.exit(f"error: {ref} is not the file reference of {name}: --share needs the number it was added with")
+    else:
+        if ref in text:
+            sys.exit(f"error: {ref} is already in the project (number {number} is taken)")
+        if f"path = {quoted(name)};" in text:
+            sys.exit(f"error: {name} is already in the project")
+
+    for build in builds.values():
+        line = f"\t\t{build} /* {name} in Sources */ = {{isa = PBXBuildFile; fileRef = {ref} /* {name} */; }};\n"
+        text = insert(text, "/* End PBXBuildFile section */", line, before=True)
+    if not share:
+        line = (f"\t\t{ref} /* {name} */ = {{isa = PBXFileReference; lastKnownFileType = sourcecode.swift; "
+                f"path = {quoted(name)}; sourceTree = \"<group>\"; }};\n")
+        text = insert(text, "/* End PBXFileReference section */", line, before=True)
+        anchor = f"\t\t{GROUPS[group]} /* {group} */ = {{\n\t\t\tisa = PBXGroup;\n\t\t\tchildren = (\n"
+        text = insert(text, anchor, f"\t\t\t\t{ref} /* {name} */,\n")
+    for t, build in builds.items():
+        anchor = (f"\t\t{SOURCES[t]} /* Sources */ = {{\n\t\t\tisa = PBXSourcesBuildPhase;\n"
+                  f"\t\t\tbuildActionMask = 2147483647;\n\t\t\tfiles = (\n")
+        text = insert(text, anchor, f"\t\t\t\t{build} /* {name} in Sources */,\n")
+    PBXPROJ.write_text(text)
+    verb = "shared" if share else "added"
+    print(f"{verb} {path} ({','.join(targets)}): ref {ref}" + "".join(f", {t} {b}" for t, b in builds.items()))
+
+
+if __name__ == "__main__":
+    main()

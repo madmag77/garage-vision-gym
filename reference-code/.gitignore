@@ -1,0 +1,25 @@
+.DS_Store
+.env
+*.env
+__pycache__/
+.venv/
+node_modules/
+xcuserdata/
+DerivedData/
+/media/
+
+# Videos never enter the repo (privacy; the project will be open source)
+*.mp4
+*.mov
+*.MOV
+*.avi
+*.mkv
+*.h264
+.pytest_cache/
+.ruff_cache/
+.claude/worktrees/
+
+# Recordings (gymvision record): timestamps and metadata go with the video, never into the repo
+*.ts.jsonl
+*.meta.json
+dashboard/dist/

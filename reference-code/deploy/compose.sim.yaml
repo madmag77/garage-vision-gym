@@ -1,0 +1,13 @@
+# The stack without cameras: vision-live runs the simulated garage (a looping squat set) instead of the webcam and
+# the Pi. Bring-up and demos before the cameras are mounted (needs Docker Compose 2.24 or newer for !reset):
+#   docker compose -f compose.yaml -f compose.sim.yaml up -d
+services:
+  vision:
+    devices: !reset []
+    group_add: !reset []
+    deploy: !reset {}
+    command:
+      - >-
+        exec gymvision live --simulate --sim-loop --mode off
+        --events "http://127.0.0.1:$$GYM_PORT/internal/vision/events"
+        --control-host 127.0.0.1 --control-port "$$GYM_VISION_PORT"

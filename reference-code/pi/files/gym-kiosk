@@ -1,0 +1,77 @@
+#!/bin/sh
+# Chromium in kiosk mode on Wayland; started by cage (gym-kiosk.service). The URL comes from /etc/gym-app/kiosk.env,
+# which systemd puts in this process's environment. The dashboard's URL carries the API token, and a command line is
+# visible to every user (ps aux), so Chromium never gets it as an argument: this writes a launcher page into the
+# service's private runtime directory (mode 700, the page mode 600, tmpfs) and Chromium opens that. The page polls
+# core's /healthz every 3 s until core answers, then replaces itself with the dashboard, so a box still booting shows
+# "Waiting for the gym server" instead of Chromium's error page. The URL is never echoed or logged.
+set -eu
+BROWSER=${GYM_KIOSK_BROWSER:-/usr/bin/chromium}
+PLACEHOLDER=file:///opt/gym-app/kiosk/index.html
+URL=${GYM_KIOSK_URL:-$PLACEHOLDER}
+DIR=${RUNTIME_DIRECTORY:-${XDG_RUNTIME_DIR:?}/gym-kiosk}
+
+browser() {
+  exec "$BROWSER" --kiosk --ozone-platform=wayland --noerrdialogs --disable-infobars --no-first-run \
+    --disable-session-crashed-bubble --check-for-update-interval=31536000 --password-store=basic "$1"
+}
+
+case $URL in
+  file://*) browser "$URL" ;;  # a local page holds no token
+esac
+# The URL goes into a JavaScript string in the page: only plain URL characters (no quotes, backslashes, <, >,
+# spaces), and only http(s).
+case $URL in
+  http://*|https://*) ;;
+  *) echo "gym-kiosk: GYM_KIOSK_URL is not an http(s) URL; showing the placeholder" >&2; browser "$PLACEHOLDER" ;;
+esac
+case $URL in
+  *[!-A-Za-z0-9._~:/?#=%+@\&]*)
+    echo "gym-kiosk: GYM_KIOSK_URL has characters the launcher does not take; showing the placeholder" >&2
+    browser "$PLACEHOLDER" ;;
+esac
+
+umask 077
+mkdir -p "$DIR"
+chmod 700 "$DIR"
+PAGE=$DIR/launcher.html
+rm -f "$PAGE"  # a fresh file, so umask 077 makes it mode 600 whatever an older one was
+# printf is a shell builtin: the URL is in no process's arguments
+printf '%s\n' '<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>gym-app</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #111; color: #eee; font-family: "DejaVu Sans", sans-serif; }
+  body { display: flex; align-items: center; justify-content: center; }
+  p { font-size: 4vw; color: #888; margin: 0; }
+</style>
+</head>
+<body>
+  <p>Waiting for the gym server&hellip;</p>
+  <script>
+    // Any answer from /healthz (even a 503) means core is up: go to the dashboard. no-cors: this page is a file, so
+    // the answer is opaque, but a network error still rejects. One try every 3 s, each given at most 4 s.
+    const target = "'"$URL"'";
+    const health = new URL("/healthz", target).href;
+    const check = async () => {
+      const abort = new AbortController();
+      const timeout = setTimeout(() => abort.abort(), 4000);
+      try {
+        await fetch(health, { mode: "no-cors", cache: "no-store", signal: abort.signal });
+        location.replace(target);
+        return;
+      } catch {
+        // core is not up yet
+      } finally {
+        clearTimeout(timeout);
+      }
+      setTimeout(check, 3000);
+    };
+    check();
+  </script>
+</body>
+</html>' > "$PAGE"
+chmod 600 "$PAGE"
+browser "file://$PAGE"

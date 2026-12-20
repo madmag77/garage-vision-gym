@@ -8,8 +8,6 @@ This repository is a **guide**, not a product. It explains the idea, the setup, 
 and what went wrong along the way, so you can build your own version. It comes from one working garage gym, used for
 real workouts.
 
-> **Draft.** The reference code is not here yet.
-
 ## What it gives you
 
 - **Nothing to remember.** You say "start a workout" and "squats" to a smart speaker. Sets start with your first rep
@@ -69,7 +67,7 @@ Details: [setup](setup/). Setups people have tried: [hardware](hardware/).
 | [`hardware/`](hardware/) | Setups people have tried, and how well they worked |
 | [`lessons.md`](lessons.md) | Tips, and the mistakes worth avoiding |
 | [`tests/`](tests/) | How to check that your own version counts correctly |
-| `reference-code/` *(planned)* | A dated copy of the working code, to read. Not maintained |
+| [`reference-code/`](reference-code/) | A dated copy of the working code, to read. Not maintained |
 
 ## What it can't do
 

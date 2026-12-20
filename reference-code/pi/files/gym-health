@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# One-line health summary of the gym-app Pi; exit 1 if anything is off. Run by gym-health.timer every 5 minutes
+# (journalctl -u gym-health) or by hand.
+set -uo pipefail
+problems=()
+# shellcheck disable=SC1091
+[[ -f /etc/gym-app/server.env ]] && . /etc/gym-app/server.env
+
+temp_c=$(awk '{printf "%.1f", $1 / 1000}' /sys/class/thermal/thermal_zone0/temp 2>/dev/null || echo "?")
+if [[ "$temp_c" != "?" ]] && awk -v t="$temp_c" 'BEGIN { exit !(t > 75) }'; then problems+=("hot ${temp_c}C"); fi
+
+throttled="?"
+if command -v vcgencmd >/dev/null; then
+  throttled=$(vcgencmd get_throttled | cut -d= -f2)
+  [[ "$throttled" == "0x0" ]] || problems+=("throttled $throttled (power supply?)")
+fi
+
+# chronyc -c tracking: field 2 = reference (the box), field 6 = last offset (s), field 14 = leap status
+chrony="?"
+if tracking=$(chronyc -c tracking 2>/dev/null); then
+  ref=$(cut -d, -f2 <<<"$tracking")
+  offset_ms=$(cut -d, -f6 <<<"$tracking" | awk '{printf "%+.2f", $1 * 1000}')
+  leap=$(cut -d, -f14 <<<"$tracking")
+  chrony="${offset_ms}ms(${ref})"
+  [[ "$ref" == "${GYM_SERVER_IP:-}" ]] || problems+=("chrony follows $ref, not the box")
+  awk -v o="$offset_ms" 'BEGIN { exit !(o > 2 || o < -2) }' && problems+=("clock offset ${offset_ms} ms > 2 ms")
+  [[ "$leap" == "Normal" ]] || problems+=("chrony $leap")
+else
+  problems+=("chronyc failed")
+fi
+
+for unit in gym-capture gym-kiosk gym-display; do
+  state=$(systemctl is-active "$unit")
+  [[ "$state" == active ]] || problems+=("$unit $state")
+done
+disk=$(df --output=pcent / | tail -1 | tr -dc '0-9')
+(( disk < 90 )) || problems+=("disk ${disk}% full")
+
+summary="temp=${temp_c}C throttled=${throttled} chrony=${chrony} disk=${disk}%"
+if (( ${#problems[@]} )); then
+  echo "gym-health: PROBLEM $summary: $(IFS=';'; echo "${problems[*]}")"
+  exit 1
+fi
+echo "gym-health: OK $summary"

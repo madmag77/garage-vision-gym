@@ -1,0 +1,179 @@
+# gym-app on the GPU box. Secrets and machine specifics come from deploy/.env (on the box only; see .env.example).
+#   cd ~/gym-app/deploy && docker compose up -d --build
+# Data lives on the HDD under /data/gym-app (recordings, calibration, model cache, backups), except Postgres's data
+# directory, /fast/gym-app/postgres on the NVMe: small, and `du -sh` shows its size. Only bind-mounted directories,
+# no Docker volumes; nothing but images goes to Docker's own storage. The /data and /fast mounts never create their
+# source (create_host_path: false): if a disk did not mount at boot, the container fails to start (docker compose ps)
+# instead of writing to a root-owned directory on the root disk. A container that failed to start is not retried:
+# after fixing the cause, `docker compose up -d` (README.md, "After a reboot").
+name: gym-app
+
+# Container logs go under Docker's root on /fast, the NVMe shared with training: rotated, at most 3 x 10 MB per
+# container (the local driver also compresses the rotated files). `docker compose logs` reads them as before.
+x-logging: &logging
+  driver: local
+  options:
+    max-size: 10m
+    max-file: "3"
+
+services:
+  db:
+    image: postgres:17-alpine
+    logging: *logging
+    user: "${GYM_UID:?}:${GYM_GID:?}"
+    environment:
+      POSTGRES_USER: gym
+      POSTGRES_PASSWORD: ${GYM_DB_PASSWORD:?set GYM_DB_PASSWORD in .env}
+      POSTGRES_DB: gym
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      # owned by GYM_UID, mode 700; made before the first start. Never created by Docker (see the header).
+      - type: bind
+        source: /fast/gym-app/postgres
+        target: /var/lib/postgresql/data
+        bind: { create_host_path: false }
+      - /etc/passwd:/etc/passwd:ro # initdb needs a name for the host user it runs as
+    ports:
+      - "127.0.0.1:${GYM_DB_PORT:-5433}:5432"
+    shm_size: 256mb
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "gym", "-d", "gym"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  core:
+    image: gymcore:m3
+    logging: *logging
+    build:
+      context: ..
+      dockerfile: core/Dockerfile
+    user: "${GYM_UID:?}:${GYM_GID:?}"
+    network_mode: host # reaches vision's loopback control port; the LAN reaches :8090 through the host firewall
+    environment:
+      GYM_DATABASE_URL: postgresql+asyncpg://gym:${GYM_DB_PASSWORD:?}@127.0.0.1:${GYM_DB_PORT:-5433}/gym
+      GYM_API_TOKEN: ${GYM_API_TOKEN:?set GYM_API_TOKEN in .env}
+      GYM_PORT: ${GYM_PORT:-8090}
+      GYM_VISION_URL: http://127.0.0.1:${GYM_VISION_PORT:-8091}
+      GYM_RECORDINGS_DIR: /data/gym-app/recordings # a deleted set's clips go (vision writes them, as the same user)
+    volumes:
+      - type: bind
+        source: /data/gym-app/recordings
+        target: /data/gym-app/recordings
+        bind: { create_host_path: false }
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  vision:
+    image: gymvision:m3
+    logging: *logging
+    build:
+      context: ../vision
+    user: "${GYM_UID:?}:${GYM_GID:?}"
+    group_add:
+      - "${GYM_VIDEO_GID:-44}"
+    network_mode: host # the Pi's link on :5800 (without a front webcam), core on :8090
+    environment:
+      HOME: /tmp
+      XDG_CACHE_HOME: /data/gym-app/cache
+      NVIDIA_DRIVER_CAPABILITIES: compute,utility,video # video: NVENC for the webcams' clips
+      GYM_API_TOKEN: ${GYM_API_TOKEN:?} # vision sends it with every event (--token-env's default)
+      GYM_SIDE_DEVICE: ${GYM_SIDE_DEVICE:-/dev/null}
+      GYM_FRONT_DEVICE: ${GYM_FRONT_DEVICE:-} # empty: the Pi's camera, over its link on :5800
+      GYM_PORT: ${GYM_PORT:-8090}
+      GYM_VISION_PORT: ${GYM_VISION_PORT:-8091}
+      GYM_VISION_ARGS: ${GYM_VISION_ARGS:-}
+      GYM_RECORD_WORKOUTS: ${GYM_RECORD_WORKOUTS:-} # a directory: whole workouts are recorded there (.env.example)
+      GYM_VISION_GPU_MEM_GB: ${GYM_VISION_GPU_MEM_GB:-1} # ONNX Runtime's VRAM cap per camera process (vision/README.md)
+    devices: # the long form: a /dev/v4l/by-path name has colons, which the short form splits on
+      - source: ${GYM_SIDE_DEVICE:-/dev/null}
+        target: ${GYM_SIDE_DEVICE:-/dev/null}
+        permissions: rwm
+      - source: ${GYM_FRONT_DEVICE:-/dev/null}
+        target: ${GYM_FRONT_DEVICE:-/dev/gym-no-front}
+        permissions: rwm
+    volumes:
+      - type: bind
+        source: /data/gym-app
+        target: /data/gym-app
+        bind: { create_host_path: false }
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    entrypoint: ["sh", "-c"]
+    # GYM_VISION_ARGS is split on spaces, with globbing off (set -f) and quotes refused: plain flags only (.env.example)
+    command:
+      - >-
+        set -f;
+        case "$$GYM_VISION_ARGS" in *[\"\'\\]*)
+        echo "GYM_VISION_ARGS takes plain flags separated by spaces: no quotes or backslashes" >&2; exit 2;; esac;
+        front=listen:5800; if [ -n "$$GYM_FRONT_DEVICE" ]; then front="v4l2:$$GYM_FRONT_DEVICE"; fi;
+        record=; if [ -n "$$GYM_RECORD_WORKOUTS" ]; then record="--record $$GYM_RECORD_WORKOUTS"; fi;
+        exec gymvision live --mode off
+        --side "v4l2:$$GYM_SIDE_DEVICE" --front "$$front"
+        --events "http://127.0.0.1:$$GYM_PORT/internal/vision/events"
+        --control-host 127.0.0.1 --control-port "$$GYM_VISION_PORT"
+        --clips /data/gym-app/recordings --calibration-dir /data/gym-app/calibration
+        $$record $$GYM_VISION_ARGS
+    stop_grace_period: 30s # an open clip is finished before the cameras stop
+    restart: unless-stopped
+
+  # The wall TV sleeps while the gym is idle and wakes for a workout (tv/README.md). Only with a Fire TV set up for
+  # it: COMPOSE_PROFILES=tv in .env, with GYM_TV_ADDR and GYM_TV_MAC.
+  tv:
+    image: gymtv:m3
+    profiles: ["tv"]
+    logging: *logging
+    build:
+      context: ../tv
+    user: "${GYM_UID:?}:${GYM_GID:?}"
+    init: true # reaps the adb server, the service's child
+    network_mode: host # Wake-on-LAN broadcasts on the LAN; core on loopback
+    environment:
+      HOME: /data/gym-app/tv # adb's key (.android/adbkey), which the TV was asked to allow
+      GYM_TV_ADDR: ${GYM_TV_ADDR:-}
+      GYM_TV_MAC: ${GYM_TV_MAC:-}
+      GYM_TV_IDLE_S: ${GYM_TV_IDLE_S:-600}
+      GYM_TV_APP: ${GYM_TV_APP:-}
+      GYM_TV_WOL_BROADCAST: ${GYM_TV_WOL_BROADCAST:-}
+      GYM_CORE_URL: http://127.0.0.1:${GYM_PORT:-8090}
+    volumes:
+      - type: bind
+        source: /data/gym-app/tv
+        target: /data/gym-app/tv
+        bind: { create_host_path: false }
+    stop_grace_period: 30s # a poll with the TV away runs adb calls of up to 8 s each
+    restart: unless-stopped
+
+  backup:
+    image: postgres:17-alpine
+    logging: *logging
+    user: "${GYM_UID:?}:${GYM_GID:?}"
+    environment:
+      PGHOST: db
+      PGUSER: gym
+      PGPASSWORD: ${GYM_DB_PASSWORD:?}
+      PGDATABASE: gym
+      BACKUP_DIR: /backups
+      BACKUP_AT: "03:30"
+      BACKUP_KEEP_DAYS: "14"
+      BACKUP_MIN_FREE_MB: "2048" # skip the dump (and say so) when the HDD is this full
+      BACKUP_MAX_TOTAL_MB: "5120" # delete the oldest dumps beyond this total; the newest is always kept
+    volumes:
+      - type: bind # the HDD: a different disk from the database (user decision A)
+        source: /data/gym-app/backups
+        target: /backups
+        bind: { create_host_path: false }
+      - ./backup/pg-backup.sh:/usr/local/bin/pg-backup.sh:ro
+    entrypoint: ["/bin/sh", "/usr/local/bin/pg-backup.sh"]
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped

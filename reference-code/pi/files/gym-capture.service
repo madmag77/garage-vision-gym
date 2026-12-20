@@ -1,0 +1,23 @@
+[Unit]
+Description=gym-app front camera: streams to vision-live on the box while it listens
+After=network-online.target chrony.service
+Wants=network-online.target
+
+[Service]
+User=@USER@
+Group=@USER@
+SupplementaryGroups=video render
+EnvironmentFile=/etc/gym-app/server.env
+EnvironmentFile=/etc/gym-app/capture.env
+WorkingDirectory=/opt/gym-app/pi
+Environment=PYTHONUNBUFFERED=1
+# Wait up to 60 s (12 checks, 5 s apart) for chrony to be synced within 5 ms, so the frame stamps are right from the
+# first frame; start anyway after that ("-": the link's PING/PONG offset and gym-health then show the error).
+ExecStartPre=-/usr/bin/chronyc waitsync 12 0.005 0 5
+TimeoutStartSec=90
+ExecStart=/usr/bin/python3 -m gymcapture --server ${GYM_SERVER} $GYM_CAPTURE_ARGS
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

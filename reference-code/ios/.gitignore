@@ -1,0 +1,4 @@
+# Your team id and bundle prefix: never committed (the repo is public). Copy Local.xcconfig.example.
+Local.xcconfig
+# tools/test and tools/install build here.
+build/

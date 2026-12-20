@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Core speaks plain HTTP and ws:// on the home LAN. This relaxes App Transport Security for local-network
+	     hosts only (.local names, unqualified names, LAN addresses). The rest of Info.plist is generated from the
+	     INFOPLIST_KEY_ build settings in project.pbxproj. -->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<!-- The code's commit, shown with the build number (AppVersion); tools/install sets it. -->
+	<key>SpotterCommit</key>
+	<string>$(SPOTTER_COMMIT)</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+</dict>
+</plist>

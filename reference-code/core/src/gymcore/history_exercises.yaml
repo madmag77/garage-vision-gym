@@ -1,0 +1,35 @@
+# History-only exercises (docs/superpowers/specs/2026-12-10-hevy-import-and-backup-design.md §2): ones the Hevy
+# history has and Spotter's pickers don't offer. core knows them like manual exercises (name, category, measure,
+# sides: History shows and edits their sets, the `exercises` table has them) but GET /exercises leaves them out, so
+# no picker lists them, and vision and the iOS app never see this file. To offer one, move its entry to vision's
+# exercises.yaml (and the iOS Exercise enum). A slug in both files is an error.
+#
+# category: barbell | dumbbell | bodyweight (weight is added weight) | machine (a load, shown like a barbell's).
+# measure: reps (default) | distance (metres) | time (seconds). Weight is the total, as for manual exercises.
+# sides: each for one-arm or one-leg work: a set holds both sides' reps (L 6 / R 6), as Spotter records rows and curls.
+exercises:
+  single_arm_landmine_press: {name: Single-arm landmine press, category: barbell, sides: each}
+  single_leg_rdl: {name: Single-leg Romanian deadlift, category: dumbbell, sides: each}
+  leg_press: {name: Leg press, category: machine}
+  dip: {name: Dip, category: bodyweight}
+  single_leg_calf_raise: {name: Single-leg calf raise, category: bodyweight, sides: each}
+  plank: {name: Plank, category: bodyweight, measure: time}
+  bulgarian_split_squat: {name: Bulgarian split squat, category: dumbbell, sides: each}
+  rowing_machine: {name: Rowing machine, category: machine, measure: distance}
+  hanging_knee_raise: {name: Hanging knee raise, category: bodyweight}
+  dumbbell_overhead_press: {name: Overhead press (dumbbell), category: dumbbell}
+  dumbbell_shoulder_press: {name: Shoulder press (dumbbell), category: dumbbell}
+  rack_pull: {name: Rack pull, category: barbell}
+  landmine_180: {name: Landmine 180, category: barbell, sides: each}
+  landmine_squat_and_press: {name: Landmine squat and press, category: barbell}
+  lateral_raise: {name: Lateral raise, category: dumbbell}
+  crow_gravity_bars: {name: Crow on gravity bars, category: bodyweight, measure: time}
+  dumbbell_bent_over_row: {name: Bent-over row (dumbbell), category: dumbbell}
+  dumbbell_floor_press: {name: Floor press (dumbbell), category: dumbbell}
+  lateral_lunge: {name: Lateral lunge, category: bodyweight}
+  dumbbell_bench_press: {name: Bench press (dumbbell), category: dumbbell}
+  hollow_rock: {name: Hollow rock, category: bodyweight, measure: time}
+  barbell_bent_over_row: {name: Bent-over row (barbell), category: barbell}
+  bodyweight_squat: {name: Bodyweight squat, category: bodyweight}
+  cycling: {name: Cycling, category: machine, measure: distance}
+  warm_up: {name: Warm-up, category: bodyweight, measure: time}

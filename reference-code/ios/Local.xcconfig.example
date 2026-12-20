@@ -1,0 +1,6 @@
+// Copy to ios/Local.xcconfig (gitignored) and fill in. Never commit the copy: the repo is public.
+//
+// Your Apple developer team id (10 characters; developer.apple.com → Membership details).
+DEVELOPMENT_TEAM = ABCDE12345
+// A reverse-DNS prefix you own. The app's bundle id becomes <prefix>.spotter.
+SPOTTER_BUNDLE_PREFIX = com.example

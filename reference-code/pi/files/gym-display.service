@@ -1,0 +1,37 @@
+[Unit]
+Description=gym-app wall display sleep: the HDMI output off while the gym is idle, on at input or a workout
+# It switches cage's outputs, so it lives with the kiosk: started with it (WantedBy), stopped and restarted with it.
+After=gym-kiosk.service
+PartOf=gym-kiosk.service
+# No start limit: every kiosk restart restarts this too (PartOf=), and a few of those in a row must not leave it
+# failed. Its own crashes back off instead (RestartSteps= below), and gym-health reports it while it is not active.
+StartLimitIntervalSec=0
+
+[Service]
+User=@USER@
+Group=@USER@
+# read /dev/input/event* (mouse and keyboard activity)
+SupplementaryGroups=input
+# Core is http://GYM_SERVER_IP:8090 (server.env: root's, no secret). display.env comes second: its GYM_CORE_URL wins.
+EnvironmentFile=-/etc/gym-app/server.env
+EnvironmentFile=-/etc/gym-app/display.env
+WorkingDirectory=/opt/gym-app/pi
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 -m gymcapture.display
+Restart=on-failure
+# 5 s, then longer after each failure in a row, up to 5 min (systemd >= 254; Trixie has 257)
+RestartSec=5
+RestartSteps=5
+RestartMaxDelaySec=300
+# Hardening. Not PrivateDevices, ProtectHome or PrivateUsers: they would hide /dev/input, /run/user (the Wayland
+# socket) or the input group.
+NoNewPrivileges=yes
+ProtectSystem=strict
+PrivateTmp=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+
+[Install]
+WantedBy=gym-kiosk.service

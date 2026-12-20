@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Core speaks plain HTTP on the home LAN: App Transport Security relaxed for local-network hosts only, as on the
+	     iPhone. workout-processing keeps the app running in the background while the Health workout runs. The rest is
+	     generated from the INFOPLIST_KEY_ build settings in project.pbxproj. -->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>WKApplication</key>
+	<true/>
+	<key>WKBackgroundModes</key>
+	<array>
+		<string>workout-processing</string>
+	</array>
+	<!-- The code's commit, shown with the build number (AppVersion); tools/install sets it. -->
+	<key>SpotterCommit</key>
+	<string>$(SPOTTER_COMMIT)</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+</dict>
+</plist>
