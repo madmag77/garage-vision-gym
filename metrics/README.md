@@ -29,3 +29,4 @@ To add one, copy [the template](_template.md).
 - **Proposed:** an idea with a formula. Nobody has reported using it yet.
 - **Tried:** it runs in a real gym and looks right, but its error is unknown.
 - **Measured:** at least one kind of error has been measured. The page says which, and how.
+
