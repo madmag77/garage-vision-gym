@@ -8,6 +8,11 @@ This repository is a **guide**, not a product. It explains the idea, the setup, 
 and what went wrong along the way, so you can build your own version. It comes from one working garage gym, used for
 real workouts.
 
+<img src="images/tv.jpg" width="480" alt="The TV on the garage wall after a set of squats: depth 49°, descent 1.1 s, forward lean 27°, a rest timer, and the sets of today and last time. In front of it, a loaded bar on the stands.">
+
+*Between two sets of squats. The first rep wasn't deep enough, so the depth is amber. The small board taped to the wall
+is our first front camera, a Raspberry Pi.*
+
 ## What it gives you
 
 - **Nothing to remember.** You say "start a workout" and "squats" to a smart speaker. Sets start with your first rep
