@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 490" role="img" aria-label="Stick figure at the bottom of a squat, seen from the side. The angle at the knee between hip and ankle is 52 degrees." font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+<rect width="560" height="490" rx="12" fill="#f8fafc"/>
+<line x1="40" y1="457" x2="520" y2="457" stroke="#94a3b8" stroke-width="3"/>
+<line x1="120" y1="280" x2="238" y2="84" stroke="#94a3b8" stroke-width="12" stroke-linecap="round"/><line x1="187" y1="448" x2="297" y2="448" stroke="#94a3b8" stroke-width="12" stroke-linecap="round"/><circle cx="264" cy="40" r="27" fill="#94a3b8"/>
+<path d="M 320 270 L 262.1 272.9 A 58 58 0 0 0 286.7 317.5 Z" fill="#fdba74"/>
+<line x1="320" y1="270" x2="120" y2="280" stroke="#334155" stroke-width="12" stroke-linecap="round"/><line x1="320" y1="270" x2="205" y2="434" stroke="#334155" stroke-width="12" stroke-linecap="round"/><circle cx="120" cy="280" r="9" fill="#c2410c" stroke="#ffffff" stroke-width="2"/><circle cx="320" cy="270" r="9" fill="#c2410c" stroke="#ffffff" stroke-width="2"/><circle cx="205" cy="434" r="9" fill="#c2410c" stroke="#ffffff" stroke-width="2"/>
+<text x="100" y="287" font-size="20" font-weight="400" text-anchor="end" fill="#1f2937">hip</text><text x="340" y="277" font-size="20" font-weight="400" text-anchor="start" fill="#1f2937">knee</text><text x="185" y="430" font-size="20" font-weight="400" text-anchor="end" fill="#1f2937">ankle</text>
+<text x="340" y="312" font-size="30" font-weight="700" text-anchor="start" fill="#1f2937">52°</text>
+</svg>
