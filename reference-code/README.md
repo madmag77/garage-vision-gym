@@ -36,3 +36,4 @@ The code of the gym this guide comes from, **copied on 20 December 2026**. Read 
 
 The remaining tests of `vision/`, `tv/` and `pi/` need no camera or GPU: run `uv run pytest` in the folder. Many of the tests of
 `core/` also want a Postgres database, and are skipped without one.
+
